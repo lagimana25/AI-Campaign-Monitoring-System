@@ -1,0 +1,11 @@
+slug,id,name,client_name,channel,start_date,end_date,total_budget,status,data_days,expected_anomalies
+c01,257cd1ea-963c-5867-9ec5-220445a1eea9,Always-On Performance Q4,Nusantara Retail,Google Ads,2026-10-22,2026-12-20,538000000.0,active,60,4
+c02,da4c839e-e3f4-54f9-aaef-39da779ca318,Year-End Sale Conversion,Sinar Kopi Nusantara,Meta Ads,2026-10-30,2026-12-20,251000000.0,active,52,3
+c03,90ba453a-e5fb-57cc-a365-113b6cf678f1,Brand Video Boost,Aksara Living,YouTube Ads,2026-11-06,2026-12-20,225000000.0,active,45,3
+c04,534a0ff1-6f6c-53e0-b34b-5605a3ee515b,Gen Z Discovery Push,Rasa Lokal,TikTok Ads,2026-11-11,2026-12-20,279000000.0,active,40,2
+c05,1cb56e63-c9c3-5a61-b2b6-0a54e98e0b72,Search Demand Capture,Nusantara Retail,Google Ads,2026-10-27,2026-12-20,410000000.0,active,55,4
+c06,c38f8224-12b5-57de-a9f0-5a6420b8c007,Retargeting Cart Recovery,Sinar Kopi Nusantara,Meta Ads,2026-11-03,2026-12-20,227000000.0,active,48,3
+c07,1be16d3b-8d5c-527a-b7e3-c87b32d9cb01,High-Intent Search,Aksara Living,Google Ads,2026-11-01,2026-12-20,363000000.0,active,50,3
+c08,cd9704b7-0bd7-5782-9d49-3614b2e8cff8,Short Video Awareness,Rasa Lokal,YouTube Ads,2026-11-13,2026-12-20,166000000.0,active,38,2
+c09,d7868b21-7de8-5323-989f-e6f38b828b22,Festival Campaign,Sinar Kopi Nusantara,TikTok Ads,2026-11-01,2026-12-05,182000000.0,finished,35,2
+c10,6756d952-d82c-5586-abd1-61db4065398b,Mid-Season Promo,Aksara Living,Meta Ads,2026-10-25,2026-11-25,198000000.0,finished,32,2

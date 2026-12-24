@@ -1,0 +1,11 @@
+﻿nama_kampanye,klien,kanal,status_kampanye,status_monitoring,hari_data,biaya_periode_rp,konversi_periode,klik_periode,impresi_periode,anomali_periode,anomali_terbuka,terakhir_dianalisis
+Always-On Performance Q4,Nusantara Retail,Google Ads,Aktif,Anomali,60,202913000,2277,51829,818491,3,2,2026-12-20T21:00:00+00:00
+High-Intent Search,Aksara Living,Google Ads,Aktif,Anomali,50,176070000,2051,41691,733683,2,2,2026-12-20T21:00:00+00:00
+Search Demand Capture,Nusantara Retail,Google Ads,Aktif,Anomali,55,168771000,1930,44063,646849,2,2,2026-12-20T21:00:00+00:00
+Mid-Season Promo,Aksara Living,Meta Ads,Selesai,Anomali,32,6646000,87,2102,89295,0,0,2026-11-25T21:00:00+00:00
+Year-End Sale Conversion,Sinar Kopi Nusantara,Meta Ads,Aktif,Anomali,52,113238000,1508,39773,2151910,3,2,2026-12-20T21:00:00+00:00
+Gen Z Discovery Push,Rasa Lokal,TikTok Ads,Aktif,Anomali,44,182536000,2038,65127,4508170,3,2,2026-12-21T13:16:42+00:00
+Short Video Awareness,Rasa Lokal,YouTube Ads,Aktif,Anomali,38,99662000,933,37244,5345726,3,2,2026-12-20T21:00:00+00:00
+Retargeting Cart Recovery,Sinar Kopi Nusantara,Meta Ads,Aktif,Normal,48,106239000,1553,38071,1812402,3,0,2026-12-20T21:00:00+00:00
+Festival Campaign,Sinar Kopi Nusantara,TikTok Ads,Selesai,Normal,35,51594000,548,17883,1520163,2,0,2026-12-05T21:00:00+00:00
+Brand Video Boost,Aksara Living,YouTube Ads,Aktif,Normal,45,118936000,1042,42285,5239428,2,0,2026-12-20T21:00:00+00:00

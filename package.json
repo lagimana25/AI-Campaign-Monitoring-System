@@ -1,0 +1,13 @@
+{
+  "name": "ai-campaign-monitoring-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Campaign Monitoring System - React + FastAPI + Isolation Forest (data dummy).",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:check": "node scripts/dev.mjs --check"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

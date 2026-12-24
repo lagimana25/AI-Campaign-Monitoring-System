@@ -1,0 +1,339 @@
+{
+  "generated_at": "2026-12-21T13:44:13.644888+00:00",
+  "dataset": {
+    "campaigns": 10,
+    "records": 455,
+    "injected_anomalies": 28,
+    "anomaly_rate": 0.0615,
+    "source": "data/simulated (data dummy deterministik)"
+  },
+  "model": {
+    "name": "IsolationForest",
+    "library": "scikit-learn",
+    "n_estimators": 100,
+    "contamination": 0.07,
+    "random_state": 42,
+    "min_days": 14,
+    "features": [
+      "cost",
+      "impressions",
+      "clicks",
+      "conversions",
+      "ctr",
+      "cpc",
+      "cpa",
+      "cvr",
+      "cost_change_pct",
+      "conversions_change_pct"
+    ],
+    "scaling": "StandardScaler"
+  },
+  "target": {
+    "recall_min": 0.8,
+    "passed": true
+  },
+  "overall": {
+    "tp": 28,
+    "fp": 9,
+    "fn": 0,
+    "tn": 418,
+    "precision": 0.7568,
+    "recall": 1.0,
+    "f1": 0.8615,
+    "accuracy": 0.9802
+  },
+  "per_campaign": [
+    {
+      "campaign_id": "1be16d3b-8d5c-527a-b7e3-c87b32d9cb01",
+      "name": "High-Intent Search",
+      "channel": "Google Ads",
+      "records": 50,
+      "injected_anomalies": 3,
+      "days_analyzed": 50,
+      "anomalies_detected": 4,
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "tn": 46,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571,
+      "support": 3
+    },
+    {
+      "campaign_id": "1cb56e63-c9c3-5a61-b2b6-0a54e98e0b72",
+      "name": "Search Demand Capture",
+      "channel": "Google Ads",
+      "records": 55,
+      "injected_anomalies": 4,
+      "days_analyzed": 55,
+      "anomalies_detected": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 51,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 4
+    },
+    {
+      "campaign_id": "257cd1ea-963c-5867-9ec5-220445a1eea9",
+      "name": "Always-On Performance Q4",
+      "channel": "Google Ads",
+      "records": 60,
+      "injected_anomalies": 4,
+      "days_analyzed": 60,
+      "anomalies_detected": 5,
+      "tp": 4,
+      "fp": 1,
+      "fn": 0,
+      "tn": 55,
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1": 0.8889,
+      "support": 4
+    },
+    {
+      "campaign_id": "534a0ff1-6f6c-53e0-b34b-5605a3ee515b",
+      "name": "Gen Z Discovery Push",
+      "channel": "TikTok Ads",
+      "records": 40,
+      "injected_anomalies": 2,
+      "days_analyzed": 40,
+      "anomalies_detected": 3,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "tn": 37,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "f1": 0.8,
+      "support": 2
+    },
+    {
+      "campaign_id": "6756d952-d82c-5586-abd1-61db4065398b",
+      "name": "Mid-Season Promo",
+      "channel": "Meta Ads",
+      "records": 32,
+      "injected_anomalies": 2,
+      "days_analyzed": 32,
+      "anomalies_detected": 3,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "tn": 29,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "f1": 0.8,
+      "support": 2
+    },
+    {
+      "campaign_id": "90ba453a-e5fb-57cc-a365-113b6cf678f1",
+      "name": "Brand Video Boost",
+      "channel": "YouTube Ads",
+      "records": 45,
+      "injected_anomalies": 3,
+      "days_analyzed": 45,
+      "anomalies_detected": 4,
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "tn": 41,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571,
+      "support": 3
+    },
+    {
+      "campaign_id": "c38f8224-12b5-57de-a9f0-5a6420b8c007",
+      "name": "Retargeting Cart Recovery",
+      "channel": "Meta Ads",
+      "records": 48,
+      "injected_anomalies": 3,
+      "days_analyzed": 48,
+      "anomalies_detected": 4,
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "tn": 44,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571,
+      "support": 3
+    },
+    {
+      "campaign_id": "cd9704b7-0bd7-5782-9d49-3614b2e8cff8",
+      "name": "Short Video Awareness",
+      "channel": "YouTube Ads",
+      "records": 38,
+      "injected_anomalies": 2,
+      "days_analyzed": 38,
+      "anomalies_detected": 3,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "tn": 35,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "f1": 0.8,
+      "support": 2
+    },
+    {
+      "campaign_id": "d7868b21-7de8-5323-989f-e6f38b828b22",
+      "name": "Festival Campaign",
+      "channel": "TikTok Ads",
+      "records": 35,
+      "injected_anomalies": 2,
+      "days_analyzed": 35,
+      "anomalies_detected": 3,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "tn": 32,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "f1": 0.8,
+      "support": 2
+    },
+    {
+      "campaign_id": "da4c839e-e3f4-54f9-aaef-39da779ca318",
+      "name": "Year-End Sale Conversion",
+      "channel": "Meta Ads",
+      "records": 52,
+      "injected_anomalies": 3,
+      "days_analyzed": 52,
+      "anomalies_detected": 4,
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "tn": 48,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571,
+      "support": 3
+    }
+  ],
+  "per_anomaly_type": [
+    {
+      "anomaly_type": "click_surge_low_conv",
+      "label": "Klik tinggi, konversi turun",
+      "injected": 7,
+      "detected": 7,
+      "recall": 1.0
+    },
+    {
+      "anomaly_type": "cost_crash",
+      "label": "Biaya turun drastis",
+      "injected": 7,
+      "detected": 7,
+      "recall": 1.0
+    },
+    {
+      "anomaly_type": "cost_spike_conv_drop",
+      "label": "Biaya naik, konversi turun",
+      "injected": 7,
+      "detected": 7,
+      "recall": 1.0
+    },
+    {
+      "anomaly_type": "ctr_collapse",
+      "label": "CTR anjlok, impresi naik",
+      "injected": 7,
+      "detected": 7,
+      "recall": 1.0
+    }
+  ],
+  "per_channel": [
+    {
+      "channel": "Google Ads",
+      "injected": 11,
+      "detected": 11,
+      "recall": 1.0
+    },
+    {
+      "channel": "Meta Ads",
+      "injected": 8,
+      "detected": 8,
+      "recall": 1.0
+    },
+    {
+      "channel": "TikTok Ads",
+      "injected": 4,
+      "detected": 4,
+      "recall": 1.0
+    },
+    {
+      "channel": "YouTube Ads",
+      "injected": 5,
+      "detected": 5,
+      "recall": 1.0
+    }
+  ],
+  "false_negatives": [],
+  "false_positives": [
+    {
+      "campaign": "High-Intent Search",
+      "date": "2026-11-19",
+      "anomaly_score": -0.524689,
+      "severity": "low",
+      "reason": "Konversi naik 61% dibanding rata-rata 7 hari sebelumnya, sedangkan conversion rate naik 24% dari rata-rata historis (4,9% → 6,0%)."
+    },
+    {
+      "campaign": "Always-On Performance Q4",
+      "date": "2026-12-13",
+      "anomaly_score": -0.524664,
+      "severity": "low",
+      "reason": "Impresi turun 29% dari rata-rata historis dan klik turun 30% dari rata-rata historis."
+    },
+    {
+      "campaign": "Gen Z Discovery Push",
+      "date": "2026-11-19",
+      "anomaly_score": -0.612986,
+      "severity": "low",
+      "reason": "Konversi naik 66% dibanding rata-rata 7 hari sebelumnya, sedangkan konversi naik 55% dari rata-rata historis."
+    },
+    {
+      "campaign": "Mid-Season Promo",
+      "date": "2026-11-22",
+      "anomaly_score": -0.556545,
+      "severity": "low",
+      "reason": "Konversi turun 36% dari rata-rata historis, sedangkan konversi turun 32% dibanding rata-rata 7 hari sebelumnya."
+    },
+    {
+      "campaign": "Brand Video Boost",
+      "date": "2026-11-17",
+      "anomaly_score": -0.568915,
+      "severity": "low",
+      "reason": "Konversi naik 49% dari rata-rata historis, sedangkan konversi naik 51% dibanding rata-rata 7 hari sebelumnya."
+    },
+    {
+      "campaign": "Retargeting Cart Recovery",
+      "date": "2026-12-15",
+      "anomaly_score": -0.554551,
+      "severity": "low",
+      "reason": "Konversi naik 55% dibanding rata-rata 7 hari sebelumnya, sedangkan klik naik 31% dari rata-rata historis."
+    },
+    {
+      "campaign": "Short Video Awareness",
+      "date": "2026-12-06",
+      "anomaly_score": -0.584692,
+      "severity": "low",
+      "reason": "Klik turun 15% dari rata-rata historis, sedangkan konversi turun 40% dibanding rata-rata 7 hari sebelumnya."
+    },
+    {
+      "campaign": "Festival Campaign",
+      "date": "2026-12-02",
+      "anomaly_score": -0.544347,
+      "severity": "low",
+      "reason": "Klik naik 38% dari rata-rata historis dan CTR naik 24% dari rata-rata historis (1,2% → 1,5%)."
+    },
+    {
+      "campaign": "Year-End Sale Conversion",
+      "date": "2026-12-02",
+      "anomaly_score": -0.524807,
+      "severity": "low",
+      "reason": "Biaya naik 33% dari rata-rata historis (Rp4.314.942 → Rp5.723.000) dan klik naik 32% dari rata-rata historis."
+    }
+  ]
+}
