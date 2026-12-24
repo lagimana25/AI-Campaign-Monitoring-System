@@ -34,6 +34,7 @@ flowchart LR
 - `scripts/dev.mjs` menjalankan ketiga layanan sekaligus, mengatur `AI_SERVICE_URL` dan `VITE_PROXY_TARGET` sesuai port, dan menghentikan semuanya bila salah satu mati.
 - Proxy Vite: `/api` → `http://127.0.0.1:8000` (dapat diubah lewat `VITE_PROXY_TARGET`). `VITE_API_BASE_URL` kosong = same-origin via proxy; dapat diisi base URL absolut untuk deployment terpisah.
 - CORS API diatur lewat `CORS_ORIGINS` (default `http://localhost:5173,http://127.0.0.1:5173`).
+- Artefak deployment online: `Dockerfile.api` (menjalankan `scripts/start_api.py`, seed demo otomatis saat database kosong, volume persisten `/data`), `Dockerfile.ai`, dan panduan [`DEPLOYMENT.md`](DEPLOYMENT.md). Frontend Vercel memerlukan `VITE_API_BASE_URL` berisi origin publik API dan domain Vercel di `CORS_ORIGINS`.
 
 ## 3. Frontend (`apps/web`)
 

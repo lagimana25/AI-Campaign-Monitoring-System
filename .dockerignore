@@ -1,0 +1,26 @@
+# Rahasia & data lokal tidak boleh masuk ke image
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Dependensi & artefak build lokal
+.venv
+node_modules
+apps/web/node_modules
+apps/web/dist
+.playwright-mcp
+.pytest_cache
+__pycache__
+*.pyc
+
+# Database lokal tidak ikut di-copy ke image; database online di-seed ke volume
+data/app.db
+data/app.db-*
+data/tmp
+*.sqlite
+*.sqlite3
+test-results
+playwright-report
+verification

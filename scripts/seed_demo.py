@@ -1,11 +1,15 @@
 """Memuat dataset simulasi ke database lokal, termasuk hasil analisis awal.
 
 Menjalankan ulang skrip ini akan mereset seluruh tabel runtime lokal dan mengisi
-kembali data dummy. Gunakan: python scripts/seed_demo.py
+kembali data dummy. Gunakan: python scripts/seed_demo.py [--if-empty]
+
+Opsi --if-empty hanya mengisi database yang seluruh tabelnya masih kosong; database
+yang sudah berisi data (mis. database online yang persisten) tidak diubah.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import os
 import sys
@@ -84,10 +88,37 @@ def ensure_dataset() -> None:
     generate_data.main()
 
 
-def main() -> int:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Isi database demo AI Campaign Monitoring System.")
+    parser.add_argument(
+        "--if-empty",
+        action="store_true",
+        help="Hanya seed bila database belum memiliki data (aman untuk restart layanan online).",
+    )
+    return parser.parse_args(argv)
+
+
+def has_existing_data(db_path: Path) -> bool:
+    conn = connect(db_path)
+    try:
+        for table in ("users", "campaigns", "performance_records", "detection_results"):
+            row = conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
+            if row is not None:
+                return True
+        return False
+    finally:
+        conn.close()
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
     ensure_dataset()
     settings = load_settings()
     init_db(settings.database_path)
+
+    if args.if_empty and has_existing_data(settings.database_path):
+        print(f"Seed dilewati: database sudah berisi data ({settings.database_path}).")
+        return 0
 
     campaign_rows = load_csv(SIM_DIR / "campaigns.csv")
     performance_rows = load_csv(SIM_DIR / "performance.csv")

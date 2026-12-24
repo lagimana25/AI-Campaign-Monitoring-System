@@ -1,0 +1,27 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    DATABASE_PATH=/data/app.db \
+    PORT=8000 \
+    PYTHONPATH=/app/services/api
+
+WORKDIR /app
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY services ./services
+COPY scripts ./scripts
+COPY data/simulated ./data/simulated
+COPY data/examples ./data/examples
+COPY reports ./reports
+
+RUN mkdir -p /data
+
+EXPOSE 8000
+
+# Database SQLite disimpan di volume persisten yang di-mount ke /data.
+# Seed demo otomatis dijalankan sekali saat database masih kosong.
+CMD ["python", "scripts/start_api.py"]

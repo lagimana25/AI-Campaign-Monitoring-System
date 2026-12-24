@@ -22,7 +22,22 @@ import type {
   UserUpdatePayload,
 } from './types';
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+const RAW_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').trim();
+const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '');
+
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+const API_CONFIG_ERROR =
+  BASE_URL && !isValidHttpUrl(BASE_URL)
+    ? 'Konfigurasi alamat API (VITE_API_BASE_URL) belum valid. Hubungi pengelola situs.'
+    : null;
 
 export const TOKEN_STORAGE_KEY = 'campaign-monitor-token';
 const USER_STORAGE_KEY = 'campaign-monitor-user';
@@ -138,6 +153,9 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (API_CONFIG_ERROR) {
+    throw new ApiError(0, 'invalid_api_base_url', API_CONFIG_ERROR);
+  }
   const { method = 'GET', body, formData, auth = true, signal } = options;
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (auth) {
@@ -183,6 +201,9 @@ export function buildQuery(params: Record<string, string | number | boolean | nu
 }
 
 export async function downloadFile(path: string, fallbackName: string): Promise<string> {
+  if (API_CONFIG_ERROR) {
+    throw new ApiError(0, 'invalid_api_base_url', API_CONFIG_ERROR);
+  }
   const headers: Record<string, string> = {};
   const token = getStoredToken();
   if (token) headers.Authorization = `Bearer ${token}`;

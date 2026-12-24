@@ -39,6 +39,7 @@ Layanan AI FastAPI :8001  (IsolationForest + StandardScaler, scikit-learn)
 
 - Runtime lokal memakai **FastAPI API + SQLite** sebagai pengganti jalur Supabase untuk pengembangan/demo/uji.
 - Jalur produksi sesuai PRD (**React + Supabase Auth/PostgREST/RLS + FastAPI AI**) tersedia sebagai artefak migration di `supabase/` (belum dieksekusi; lihat `supabase/README.md`).
+- Deployment online (frontend Vercel + backend Docker dengan volume persisten): lihat [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 - Detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) dan [`docs/SYSTEM_FLOW.md`](docs/SYSTEM_FLOW.md).
 
 ## Prasyarat
@@ -113,7 +114,9 @@ Halaman login juga menyediakan tombol pengisian cepat akun demo dan mode daftar 
 | `python scripts/bootstrap.py [opsi]` | Menyiapkan seluruh lingkungan pengembangan dari nol. |
 | `node scripts/dev.mjs [--check]` / `npm run dev` / `npm run dev:check` | Menjalankan (atau memeriksa) AI + API + Web sekaligus. |
 | `python scripts/generate_data.py` | Membuat ulang dataset simulasi deterministik (`data/simulated/`, `data/examples/`). |
-| `python scripts/seed_demo.py` | Mereset tabel runtime lokal dan memuat data dummy + hasil analisis awal + status tindak lanjut contoh. |
+| `python scripts/seed_demo.py [--if-empty]` | Mereset tabel runtime lokal dan memuat data dummy + hasil analisis awal + status tindak lanjut contoh; `--if-empty` hanya mengisi database yang masih kosong. |
+| `python scripts/start_api.py` | Entry point API untuk hosting online: seed demo otomatis bila database kosong lalu menjalankan Uvicorn di `0.0.0.0:$PORT`. |
+| `docker build -f Dockerfile.api .` / `docker build -f Dockerfile.ai .` | Membangun image container API (dengan volume `/data`) dan layanan AI untuk deployment publik; lihat [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). |
 | `python scripts/evaluate_model.py` | Mengevaluasi Isolation Forest pada dataset berlabel; menulis `reports/model_evaluation.json`. |
 | `python scripts/benchmark_nfr.py` | Benchmark NFR terhadap layanan berjalan: dashboard, laporan, ekspor, login, dan analisis 1.000 baris end-to-end (memakai kampanye sementara lalu menghapusnya). |
 | `.\.venv\Scripts\python.exe -m pytest services\api\tests services\ai\tests -q --no-header -p no:cacheprovider` | Menjalankan 90 unit/integration test. |
@@ -137,7 +140,8 @@ Salin dari `.env.example` (dibuat otomatis oleh `bootstrap.py` dengan `APP_SECRE
 | `AI_CONTAMINATION` | `0.07` | Proporsi anomali Isolation Forest (di-clamp 0.05–0.10). |
 | `AI_MIN_DAYS` | `14` | Minimum hari data untuk analisis (dipakai API & AI). |
 | `AI_MAX_ROWS` | `5000` | Batas jumlah baris per panggilan analisis. |
-| `VITE_API_BASE_URL` | kosong | Base URL API untuk frontend; kosong = memakai proxy Vite `/api`. |
+| `VITE_API_BASE_URL` | kosong | Base URL API untuk frontend (origin `http(s)`, tanpa `/api`); kosong = memakai proxy Vite `/api` saat lokal. Wajib diisi URL publik API untuk Vercel. |
+| `SEED_DEMO_ON_EMPTY` | `1` | Dipakai `scripts/start_api.py`: seed data dummy otomatis bila database online masih kosong; set `0` untuk menonaktifkan. |
 | `VITE_PROXY_TARGET` | `http://127.0.0.1:8000` | Target proxy `/api` Vite (diatur `scripts/dev.mjs`). |
 | `AI_PORT` / `API_PORT` / `WEB_PORT` | `8001` / `8000` / `5173` | Port layanan untuk `scripts/dev.mjs`. |
 
@@ -185,6 +189,7 @@ Salin dari `.env.example` (dibuat otomatis oleh `bootstrap.py` dengan `APP_SECRE
 | [`docs/SYSTEM_FLOW.md`](docs/SYSTEM_FLOW.md) | Diagram alur end-to-end, sekuens analisis & kegagalan AI, state machine tindak lanjut, alur laporan. |
 | [`docs/TESTING.md`](docs/TESTING.md) | 90 test, bukti E2E (screenshot/CSV), hasil benchmark NFR, cara reproduksi. |
 | [`docs/MODEL_EVALUATION.md`](docs/MODEL_EVALUATION.md) | Metrik evaluasi, tabel per jenis/kanal/kampanye, daftar false positive, keterbatasan. |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deployment online: Vercel env `VITE_API_BASE_URL`, Docker API/AI, volume persisten, seed akun demo, CORS, verifikasi. |
 | [`docs/PRD_TRACEABILITY.md`](docs/PRD_TRACEABILITY.md) | Keterlacakan FR-01..FR-06, matriks role, NFR, T-01..T-15 → kode/test/bukti. |
 | [`docs/specs/2026-12-21-ai-campaign-monitoring-design.md`](docs/specs/2026-12-21-ai-campaign-monitoring-design.md) | Dokumen desain yang disetujui. |
 | [`supabase/README.md`](supabase/README.md) | Pemetaan tipe SQLite → PostgreSQL, matriks RLS, cara menerapkan migration. |
