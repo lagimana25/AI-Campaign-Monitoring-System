@@ -1,6 +1,6 @@
 # Laporan Evaluasi Model — Isolation Forest
 
-Dokumen ini merangkum hasil evaluasi model deteksi anomali pada dataset simulasi berlabel. Sumber angka: [`reports/model_evaluation.json`](../reports/model_evaluation.json) (dibuat `2026-12-21T13:44:13Z` oleh `scripts/evaluate_model.py` dan ditampilkan di halaman Analisis AI melalui `GET /api/meta/model-evaluation`).
+Dokumen ini merangkum hasil evaluasi model deteksi anomali pada dataset simulasi berlabel. Pada arsitektur lokal aktif, evaluasi dihitung di browser/Node oleh mesin AI TypeScript (`apps/web/src/lib/local/ai/evaluation.ts`) dari `apps/web/src/lib/local/evaluationDataset.json`, lalu ditampilkan di halaman **Analisis AI** melalui kartu `ModelInfoCard` (`api.modelEvaluation()`). Angka acuan identik dengan artefak referensi [`reports/model_evaluation.json`](../reports/model_evaluation.json) (hasil skrip Python lama).
 
 ## 1. Ringkasan Eksekutif
 
@@ -17,10 +17,11 @@ Recall 100% berarti seluruh 28 anomali yang sengaja disisipkan pada data uji ber
 
 ## 2. Metode Evaluasi
 
-- **Dataset**: `data/simulated/` — data dummy deterministik yang dibuat `scripts/generate_data.py`: **10 kampanye**, 4 kanal (Google Ads, Meta Ads, YouTube Ads, TikTok Ads), **455 baris** performa harian (32–60 hari per kampanye), **28 anomali berlabel** (`ground_truth.csv`, 4 jenis × 7 kejadian, laju 6,15%).
+- **Dataset**: `evaluationDataset.json` diekspor dari `data/simulated/` — data dummy deterministik yang dibuat `scripts/generate_data.py`: **10 kampanye**, 4 kanal (Google Ads, Meta Ads, YouTube Ads, TikTok Ads), **455 baris** performa harian (32–60 hari per kampanye), **28 anomali berlabel** (`ground_truth.csv`, 4 jenis × 7 kejadian, laju 6,15%).
 - **Jenis anomali yang disisipkan**: biaya naik + konversi turun (`cost_spike_conv_drop`), CTR anjlok + impresi naik (`ctr_collapse`), klik tinggi + konversi turun (`click_surge_low_conv`), biaya turun drastis (`cost_crash`).
-- **Jalur inferensi**: `ai_service.detector.analyze_records()` — fungsi yang sama yang dipanggil endpoint `POST /analyze` — dijalankan **per kampanye** dengan konfigurasi produksi: `IsolationForest(n_estimators=100, contamination=0.07, random_state=42)`, `StandardScaler`, minimal 14 hari, 10 fitur (cost, impressions, clicks, conversions, ctr, cpc, cpa, cvr, cost_change_pct, conversions_change_pct).
-- **Pencocokan label**: tanggal yang diprediksi `is_anomaly = true` dibandingkan dengan tanggal pada `ground_truth.csv` kampanye yang sama → TP/FP/FN/TN, lalu precision, recall, F1, accuracy. Recall juga dipecah per jenis anomali dan per kanal.
+- **Jalur inferensi**: `analyzeRecords()` di `apps/web/src/lib/local/ai/detector.ts` — fungsi yang sama yang dipanggil halaman Analisis AI via Web Worker (`bridge.ts`) — dijalankan **per kampanye** dengan konfigurasi produksi: Isolation Forest `n_estimators=100`, `max_samples=min(256,n)`, `contamination=0.07`, `random_state=42` (PRNG `mulberry32`), `StandardScaler`, minimal 14 hari, 10 fitur (`cost, impressions, clicks, conversions, ctr, cpc, cpa, cvr, cost_change_pct, conversions_change_pct`).
+- **Port TypeScript**: `detector.ts` adalah port dari `services/ai/ai_service/detector.py`; skor, label, severity, alasan, dan saran identik dengan implementasi Python rujukan.
+- **Pencocokan label**: tanggal yang diprediksi `is_anomaly = true` dibandingkan dengan tanggal pada `ground_truth.csv` kampanye yang sama → TP/FP/FN/TN, lalu precision, recall, F1, accuracy. Recall juga dipecah per jenis anomali dan per kanal (`evaluatePredictions`).
 - **Definisi**: `Precision = TP/(TP+FP)`, `Recall = TP/(TP+FN)`, `F1 = 2·P·R/(P+R)`, `Accuracy = (TP+TN)/(TP+FP+FN+TN)`.
 
 ## 3. Hasil Keseluruhan
@@ -90,19 +91,23 @@ Pola false positive didominasi oleh fluktuasi positif (lonjakan konversi/klik) d
 
 ## 8. Interpretasi & Keterbatasan
 
-- **Kekuatan**: recall 100% pada keempat pola anomali dan seluruh kanal; deterministik (`random_state=42`) sehingga hasil dapat direproduksi; skor dan alasan konsisten dengan penyimpangan fitur.
-- **Trade-off**: `contamination=0.07` membuat model menandai sekitar 7% hari per kampanye sebagai anomali. Pada data dengan anomali sebenarnya lebih sedikit (2 dari 32 hari untuk Mid-Season Promo), kelebihan tersebut muncul sebagai false positive `low`. Nilai `contamination` dapat diatur 0,05–0,10 lewat `AI_CONTAMINATION` (di-clamp pada rentang tersebut).
+- **Kekuatan**: recall 100% pada keempat pola anomali dan seluruh kanal; deterministik (`random_state=42`, PRNG mulberry32, `n_jobs=1` setara) sehingga hasil dapat direproduksi di browser maupun Node; skor dan alasan konsisten dengan penyimpangan fitur.
+- **Trade-off**: `contamination=0.07` membuat model menandai sekitar 7% hari per kampanye sebagai anomali. Pada data dengan anomali sebenarnya lebih sedikit (2 dari 32 hari untuk Mid-Season Promo), kelebihan tersebut muncul sebagai false positive `low`. Nilai `contamination` di-clamp 0,05–0,10 oleh `createModelConfig` (default 0,07).
 - **Keterbatasan** (sesuai PRD): model belajar dari pola historis kampanye itu sendiri sehingga kampanye baru, perubahan musiman, atau lonjakan positif wajar dapat ditandai; model tidak mengetahui sebab bisnis di balik anomali dan hanya memberi saran berbasis pola. Keputusan tetap pada Marketing Staff; sistem tidak mengubah anggaran iklan otomatis.
 - **Cakupan evaluasi**: metrik dihitung pada data dummy deterministik; performa pada data nyata dapat berbeda.
+- **Tanpa backend**: evaluasi tidak lagi memanggil `GET /api/meta/model-evaluation`; angka dihitung langsung di TypeScript dari dataset yang dibundel.
 
 ## 9. Reproduksi
 
 ```powershell
-# dari root repositori, setelah bootstrap
-.\.venv\Scripts\python.exe scripts\generate_data.py     # opsional: buat ulang dataset deterministik
-.\.venv\Scripts\python.exe scripts\evaluate_model.py    # tulis ulang reports/model_evaluation.json
+# dari apps/web — verifikasi mesin AI & laporan evaluasi (Node test runner)
+node --test tests/ai.test.ts tests/ai-worker.test.ts
+
+# dari root — membangun ulang seed + dataset evaluasi dari backend lama (opsional, jarang)
+.\.venv\Scripts\python.exe scripts\bootstrap.py --reseed
+.\.venv\Scripts\python.exe scripts\export_web_seed.py
 ```
 
-- Konfigurasi mengikuti `.env` (`AI_CONTAMINATION`, `AI_MIN_DAYS`).
-- Test otomatis terkait: `test_recall_on_simulated_dataset_at_least_80_percent` (layanan AI) dan `test_meta_options_and_model_evaluation` (API) di `docs/TESTING.md`.
-- Tampilan di aplikasi: kartu "Model Deteksi Anomali" (`ModelInfoCard`) pada halaman **Analisis AI** menampilkan Recall, Precision, F1-Score, status target recall, TP/FP/FN, hasil per pola anomali, dan parameter model dari `GET /api/meta/model-evaluation`.
+- `buildModelEvaluation()` di `ai/evaluation.ts` membaca `evaluationDataset.json` dan menghasilkan metrik yang sama dengan `reports/model_evaluation.json` (referensi).
+- Test otomatis terkait: `tests/ai.test.ts` (fitur, clamp contamination, determinisme, recall ≥ 80% pada dataset simulasi) dan `tests/auth.test.ts`/`tests/reports.test.ts` (metadata & akses).
+- Tampilan di aplikasi: kartu **Model Deteksi** (`ModelInfoCard`) pada halaman **Analisis AI** menampilkan library (IsolationForest · TypeScript), fitur, parameter, Recall, Precision, F1-Score, status target recall, TP/FP/FN, hasil per pola anomali, dan dataset.
