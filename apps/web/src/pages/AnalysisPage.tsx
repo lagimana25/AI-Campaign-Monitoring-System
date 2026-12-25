@@ -350,10 +350,11 @@ export default function AnalysisPage() {
                     <ServerCrash aria-hidden="true" className="size-5" />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="text-base font-semibold text-ink">Layanan AI tidak dapat dihubungi</h2>
+                    <h2 className="text-base font-semibold text-ink">Mesin AI tidak dapat dijalankan</h2>
                     <p className="mt-1 text-sm leading-relaxed text-ink-soft">{errorMessage(runError)}</p>
                     <p className="mt-2 text-xs leading-relaxed text-muted">
-                      Analisis AI membutuhkan layanan Python terpisah (Isolation Forest). Tidak ada data yang diubah.
+                      Analisis Isolation Forest berjalan di Web Worker browser ini. Muat ulang halaman bila masalah
+                      berlanjut. Tidak ada data yang diubah.
                     </p>
                   </div>
                 </div>

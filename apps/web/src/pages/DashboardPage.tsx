@@ -30,6 +30,7 @@ import { StatCard, buildDelta } from '../components/StatCard';
 import { Badge, ChannelLabel, FollowUpBadge, MonitoringBadge, RoleBadge, SeverityBadge } from '../components/Badge';
 import { PerformanceChart, type ChartPoint } from '../components/PerformanceChart';
 import { EmptyState, ErrorState, InlineAlert } from '../components/States';
+import { BackupRestoreCard } from '../components/BackupRestoreCard';
 
 interface Filters {
   from: string;
@@ -265,6 +266,8 @@ function DashboardContent({ data, isAdmin }: { data: DashboardResponse; isAdmin:
       {isAdmin ? <AdminActivitySection /> : <MarketingReadinessSection />}
 
       <CampaignStatusSection campaigns={campaigns} isAdmin={isAdmin} />
+
+      {isAdmin && <BackupRestoreCard />}
 
       <p className="text-xs leading-relaxed text-muted">
         <span className="font-semibold text-ink-soft">Cara membaca status:</span> kampanye berstatus{' '}

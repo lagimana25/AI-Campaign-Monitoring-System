@@ -81,7 +81,7 @@ export function AccessDenied({
             </button>
           </div>
           <p className="mt-5 text-xs leading-relaxed text-muted">
-            Pembatasan ini diterapkan di tampilan dan endpoint API.{' '}
+            Pembatasan ini diterapkan pada tampilan dan lapisan layanan lokal aplikasi.{' '}
             {isAdmin
               ? 'Gunakan akun Marketing Staff untuk menjalankan operasional harian.'
               : 'Bila Anda memerlukan akses administrasi, hubungi Admin untuk menyesuaikan role akun Anda.'}

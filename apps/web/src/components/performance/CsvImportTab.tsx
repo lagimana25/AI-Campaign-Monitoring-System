@@ -496,7 +496,7 @@ export function CsvImportTab({ campaigns }: { campaigns: MetaCampaign[] }) {
           <>
             <p>
               Sebanyak <span className="font-semibold text-ink">{formatNumber(summary.valid_rows)} baris valid</span> akan
-              disimpan ke database
+              disimpan ke penyimpanan lokal aplikasi
               {summary.will_overwrite > 0 && (
                 <>
                   , termasuk <span className="font-semibold text-ink">{formatNumber(summary.will_overwrite)} baris yang menimpa data lama</span>

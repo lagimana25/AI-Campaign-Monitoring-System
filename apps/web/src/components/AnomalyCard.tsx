@@ -28,7 +28,7 @@ export function AnomalyCard({
   const [note, setNote] = useState(initialNote);
   const [error, setError] = useState<string | null>(null);
 
-  // Sinkronkan form saat data dari server berubah (mis. setelah analisis ulang).
+  // Sinkronkan form saat data aplikasi berubah (mis. setelah analisis ulang).
   useEffect(() => {
     setStatus(anomaly.follow_up_status);
     setNote(anomaly.follow_up_note ?? '');
