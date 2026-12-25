@@ -281,6 +281,7 @@ export interface AnalysisCampaignResult {
   minimum_days: number;
   anomalies_found: number;
   by_severity: Record<Severity, number>;
+  model?: Record<string, unknown>;
   anomalies: Detection[];
   results?: Detection[];
   message?: string;

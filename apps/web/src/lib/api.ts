@@ -1,3 +1,10 @@
+/**
+ * Kontrak API aplikasi — kini 100% berjalan lokal di browser (LocalStorage + Web Worker).
+ *
+ * Seluruh 26 method pada kontrak lama dipertahankan namanya, parameter, dan bentuk
+ * responsnya. Tidak ada permintaan jaringan ke backend; logika domain, validasi,
+ * laporan, CSV, dan Isolation Forest dijalankan di modul `./local/*`.
+ */
 import type {
   AnalysisPayload,
   AnalysisRunResponse,
@@ -22,221 +29,41 @@ import type {
   UserUpdatePayload,
 } from './types';
 
-const RAW_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').trim();
-const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '');
+import * as authService from './local/auth.ts';
+import * as usersService from './local/users.ts';
+import * as campaignsService from './local/campaigns.ts';
+import * as performanceService from './local/performance.ts';
+import * as detectionsService from './local/detections.ts';
+import * as dashboardService from './local/dashboard.ts';
+import * as reportsService from './local/reports.ts';
+import * as metaService from './local/meta.ts';
+import * as analysisService from './local/analysis.ts';
+import * as backupService from './local/backup.ts';
+import { triggerDownload } from './local/files.ts';
+import { ApiError, errorMessage, isApiError } from './local/errors.ts';
+import {
+  TOKEN_STORAGE_KEY,
+  UNAUTHORIZED_EVENT,
+  clearStoredAuth,
+  getStoredToken,
+  getStoredUser,
+  storeAuth,
+  storeUser,
+} from './local/session.ts';
 
-function isValidHttpUrl(value: string): boolean {
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
-const API_CONFIG_ERROR =
-  BASE_URL && !isValidHttpUrl(BASE_URL)
-    ? 'Konfigurasi alamat API (VITE_API_BASE_URL) belum valid. Hubungi pengelola situs.'
-    : null;
-
-export const TOKEN_STORAGE_KEY = 'campaign-monitor-token';
-const USER_STORAGE_KEY = 'campaign-monitor-user';
-export const UNAUTHORIZED_EVENT = 'campaign-monitor:unauthorized';
-
-export class ApiError extends Error {
-  readonly status: number;
-  readonly code: string;
-  readonly fields: Record<string, string>;
-
-  constructor(status: number, code: string, message: string, fields: Record<string, string> = {}) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
-    this.code = code;
-    this.fields = fields;
-  }
-}
-
-export function isApiError(error: unknown): error is ApiError {
-  return error instanceof ApiError;
-}
-
-export function errorMessage(error: unknown, fallback = 'Terjadi kesalahan. Silakan coba lagi.'): string {
-  if (error instanceof ApiError) return error.message;
-  if (error instanceof Error && error.message) return error.message;
-  return fallback;
-}
-
-/* ---------- Penyimpanan sesi ---------- */
-
-export function getStoredToken(): string | null {
-  try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function getStoredUser(): User | null {
-  try {
-    const raw = window.localStorage.getItem(USER_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as User;
-    return parsed && parsed.id && parsed.role ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-export function storeAuth(token: string, user: User): void {
-  try {
-    window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
-    window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-  } catch {
-    // Penyimpanan lokal tidak tersedia; sesi tetap berjalan di memori.
-  }
-}
-
-export function storeUser(user: User): void {
-  try {
-    window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-  } catch {
-    // abaikan
-  }
-}
-
-export function clearStoredAuth(): void {
-  try {
-    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
-    window.localStorage.removeItem(USER_STORAGE_KEY);
-  } catch {
-    // abaikan
-  }
-}
-
-/* ---------- Request inti ---------- */
-
-interface RequestOptions {
-  method?: string;
-  body?: unknown;
-  formData?: FormData;
-  auth?: boolean;
-  signal?: AbortSignal;
-}
-
-async function parseErrorResponse(response: Response): Promise<ApiError> {
-  let payload: unknown = null;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
-  }
-  const detail = (payload as { detail?: unknown } | null)?.detail;
-  if (detail && typeof detail === 'object') {
-    const record = detail as { code?: unknown; message?: unknown; fields?: unknown };
-    if (typeof record.message === 'string') {
-      return new ApiError(
-        response.status,
-        typeof record.code === 'string' ? record.code : 'error',
-        record.message,
-        record.fields && typeof record.fields === 'object' ? (record.fields as Record<string, string>) : {},
-      );
-    }
-  }
-  if (typeof detail === 'string') {
-    return new ApiError(response.status, 'error', detail);
-  }
-  if (response.status >= 500) {
-    return new ApiError(response.status, 'server_error', 'Terjadi kesalahan pada server. Silakan coba lagi beberapa saat.');
-  }
-  return new ApiError(response.status, 'error', `Permintaan gagal (kode ${response.status}).`);
-}
-
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  if (API_CONFIG_ERROR) {
-    throw new ApiError(0, 'invalid_api_base_url', API_CONFIG_ERROR);
-  }
-  const { method = 'GET', body, formData, auth = true, signal } = options;
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  if (auth) {
-    const token = getStoredToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
-  }
-  let payload: BodyInit | undefined;
-  if (formData) {
-    payload = formData;
-  } else if (body !== undefined) {
-    headers['Content-Type'] = 'application/json';
-    payload = JSON.stringify(body);
-  }
-
-  let response: Response;
-  try {
-    response = await fetch(`${BASE_URL}${path}`, { method, headers, body: payload, signal });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new ApiError(0, 'network_error', 'Tidak dapat terhubung ke server API. Pastikan layanan backend berjalan, lalu coba lagi.');
-  }
-
-  if (!response.ok) {
-    const apiError = await parseErrorResponse(response);
-    if (response.status === 401 && auth) {
-      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
-    }
-    throw apiError;
-  }
-
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
-}
-
-export function buildQuery(params: Record<string, string | number | boolean | null | undefined>): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === null || value === undefined || value === '') continue;
-    search.set(key, String(value));
-  }
-  const text = search.toString();
-  return text ? `?${text}` : '';
-}
-
-export async function downloadFile(path: string, fallbackName: string): Promise<string> {
-  if (API_CONFIG_ERROR) {
-    throw new ApiError(0, 'invalid_api_base_url', API_CONFIG_ERROR);
-  }
-  const headers: Record<string, string> = {};
-  const token = getStoredToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  let response: Response;
-  try {
-    response = await fetch(`${BASE_URL}${path}`, { headers });
-  } catch {
-    throw new ApiError(0, 'network_error', 'Tidak dapat terhubung ke server API untuk mengunduh berkas.');
-  }
-  if (!response.ok) {
-    const apiError = await parseErrorResponse(response);
-    if (response.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
-    throw apiError;
-  }
-
-  const disposition = response.headers.get('Content-Disposition') ?? '';
-  const match = /filename="?([^";]+)"?/i.exec(disposition);
-  const filename = match && match[1] ? match[1] : fallbackName;
-  const blob = await response.blob();
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.style.display = 'none';
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-  return filename;
-}
-
-/* ---------- Kontrak endpoint ---------- */
+export {
+  ApiError,
+  errorMessage,
+  isApiError,
+  TOKEN_STORAGE_KEY,
+  UNAUTHORIZED_EVENT,
+  clearStoredAuth,
+  getStoredToken,
+  getStoredUser,
+  storeAuth,
+  storeUser,
+};
+export type { BackupCounts, RestoreResult } from './local/backup.ts';
 
 export type ReportParams = {
   from?: string;
@@ -245,16 +72,49 @@ export type ReportParams = {
   client?: string;
 };
 
+function notifyUnauthorized(): void {
+  try {
+    if (typeof window !== 'undefined' && typeof Event !== 'undefined') {
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
+  } catch {
+    // abaikan kegagalan event pada lingkungan non-browser
+  }
+}
+
+/** Semua pemanggilan terautentikasi: error 401 memicu event sesi kedaluwarsa. */
+async function guarded<T>(promise: Promise<T>): Promise<T> {
+  try {
+    return await promise;
+  } catch (error) {
+    if (isApiError(error) && error.status === 401) notifyUnauthorized();
+    throw error;
+  }
+}
+
+async function downloadContent(
+  contentPromise: Promise<{ filename: string; content: string; mediaType: string }>,
+): Promise<string> {
+  let file: { filename: string; content: string; mediaType: string };
+  try {
+    file = await contentPromise;
+  } catch (error) {
+    if (isApiError(error) && error.status === 401) notifyUnauthorized();
+    throw error;
+  }
+  return triggerDownload(file.filename, file.content, file.mediaType);
+}
+
 export const api = {
-  login: (email: string, password: string) =>
-    apiRequest<LoginResponse>('/api/auth/login', { method: 'POST', body: { email, password }, auth: false }),
-  register: (payload: RegisterPayload) =>
-    apiRequest<LoginResponse>('/api/auth/register', { method: 'POST', body: payload, auth: false }),
-  me: () => apiRequest<{ user: User }>('/api/auth/me'),
-  logout: () => apiRequest<{ message: string }>('/api/auth/logout', { method: 'POST' }),
+  login: (email: string, password: string): Promise<LoginResponse> =>
+    authService.login(email, password),
+  register: (payload: RegisterPayload): Promise<LoginResponse> =>
+    authService.register(payload),
+  me: () => guarded(authService.me()),
+  logout: () => guarded(authService.logout()),
 
   dashboard: (params: { from?: string; to?: string; channel?: string }) =>
-    apiRequest<DashboardResponse>(`/api/dashboard${buildQuery(params)}`),
+    guarded(dashboardService.getDashboard(params)),
   detections: (params: {
     campaign_id?: string;
     severity?: string;
@@ -263,68 +123,84 @@ export const api = {
     date_to?: string;
     only_anomalies?: boolean;
     limit?: number;
-  }) => apiRequest<DetectionListResponse>(`/api/detections${buildQuery(params)}`),
+  }): Promise<DetectionListResponse> => guarded(detectionsService.listDetections(params)),
 
   campaigns: (params: { search?: string; channel?: string; status?: string }) =>
-    apiRequest<{ campaigns: Campaign[]; total: number }>(`/api/campaigns${buildQuery(params)}`),
-  campaign: (id: string) => apiRequest<CampaignDetail>(`/api/campaigns/${encodeURIComponent(id)}`),
-  createCampaign: (payload: CampaignPayload) =>
-    apiRequest<{ message: string; campaign: Campaign }>('/api/campaigns', { method: 'POST', body: payload }),
-  updateCampaign: (id: string, payload: Partial<CampaignPayload>) =>
-    apiRequest<{ message: string; campaign: Campaign }>(`/api/campaigns/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: payload,
-    }),
-  deleteCampaign: (id: string) =>
-    apiRequest<{ message: string; deleted_id: string }>(`/api/campaigns/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    guarded(campaignsService.listCampaigns(params)),
+  campaign: (id: string): Promise<CampaignDetail> =>
+    guarded(campaignsService.getCampaign(id)),
+  createCampaign: (payload: CampaignPayload): Promise<{ message: string; campaign: Campaign }> =>
+    guarded(campaignsService.createCampaign(payload)),
+  updateCampaign: (
+    id: string,
+    payload: Partial<CampaignPayload>,
+  ): Promise<{ message: string; campaign: Campaign }> =>
+    guarded(campaignsService.updateCampaign(id, payload)),
+  deleteCampaign: (
+    id: string,
+  ): Promise<{
+    message: string;
+    deleted_id: string;
+    deleted_performance_rows: number;
+    deleted_detection_rows: number;
+  }> => guarded(campaignsService.deleteCampaign(id)),
 
-  metaOptions: () => apiRequest<MetaOptions>('/api/meta/options'),
-  modelEvaluation: () => apiRequest<ModelEvaluation>('/api/meta/model-evaluation'),
+  metaOptions: (): Promise<MetaOptions> => guarded(metaService.getOptions()),
+  modelEvaluation: (): Promise<ModelEvaluation> => guarded(metaService.modelEvaluation()),
 
-  createPerformance: (payload: PerformancePayload) =>
-    apiRequest<{ message: string; overwritten: boolean; record: Record<string, unknown> }>('/api/performance', {
-      method: 'POST',
-      body: payload,
-    }),
-  previewCsv: (file: File, overwrite: boolean) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('overwrite', String(overwrite));
-    return apiRequest<CsvPreviewResponse>('/api/performance/import/preview', { method: 'POST', formData });
-  },
-  commitCsv: (file: File, overwrite: boolean) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('overwrite', String(overwrite));
-    return apiRequest<CsvCommitResponse>('/api/performance/import/commit', { method: 'POST', formData });
-  },
+  createPerformance: (
+    payload: PerformancePayload,
+  ): Promise<{ message: string; overwritten: boolean; record: Record<string, unknown> }> =>
+    guarded(
+      performanceService.createPerformance(payload) as unknown as Promise<{
+        message: string;
+        overwritten: boolean;
+        record: Record<string, unknown>;
+      }>,
+    ),
+  previewCsv: (file: File, overwrite: boolean): Promise<CsvPreviewResponse> =>
+    guarded(performanceService.previewCsv(file, overwrite)),
+  commitCsv: (file: File, overwrite: boolean): Promise<CsvCommitResponse> =>
+    guarded(performanceService.commitCsv(file, overwrite)),
 
-  runAnalysis: (payload: AnalysisPayload) =>
-    apiRequest<AnalysisRunResponse>('/api/analysis/run', { method: 'POST', body: payload }),
+  runAnalysis: (payload: AnalysisPayload): Promise<AnalysisRunResponse> =>
+    guarded(analysisService.runAnalysis(payload)),
 
-  updateFollowUp: (detectionId: string, payload: { follow_up_status: FollowUpStatus; follow_up_note: string | null }) =>
-    apiRequest<{ message: string; detection: Detection }>(`/api/detections/${encodeURIComponent(detectionId)}/follow-up`, {
-      method: 'PATCH',
-      body: payload,
-    }),
+  updateFollowUp: (
+    detectionId: string,
+    payload: { follow_up_status: FollowUpStatus; follow_up_note: string | null },
+  ): Promise<{ message: string; detection: Detection }> =>
+    guarded(detectionsService.updateFollowUp(detectionId, payload)),
 
-  overviewReport: (params: ReportParams) => apiRequest<OverviewReport>(`/api/reports/overview${buildQuery(params)}`),
-  campaignReport: (campaignId: string, params: { from?: string; to?: string }) =>
-    apiRequest<CampaignReport>(`/api/reports/campaign/${encodeURIComponent(campaignId)}${buildQuery(params)}`),
+  overviewReport: (params: ReportParams): Promise<OverviewReport> =>
+    guarded(reportsService.overviewReport(params)),
+  campaignReport: (
+    campaignId: string,
+    params: { from?: string; to?: string },
+  ): Promise<CampaignReport> => guarded(reportsService.campaignReport(campaignId, params)),
 
-  users: () => apiRequest<{ users: User[] }>('/api/users'),
-  createUser: (payload: UserCreatePayload) =>
-    apiRequest<{ message: string; user: User }>('/api/users', { method: 'POST', body: payload }),
-  updateUser: (userId: string, payload: UserUpdatePayload) =>
-    apiRequest<{ message: string; user: User }>(`/api/users/${encodeURIComponent(userId)}`, {
-      method: 'PATCH',
-      body: payload,
-    }),
+  users: (): Promise<{ users: User[] }> => guarded(usersService.listUsers()),
+  createUser: (payload: UserCreatePayload): Promise<{ message: string; user: User }> =>
+    guarded(usersService.createUser(payload)),
+  updateUser: (
+    userId: string,
+    payload: UserUpdatePayload,
+  ): Promise<{ message: string; user: User }> => guarded(usersService.updateUser(userId, payload)),
 
-  downloadSampleCsv: (campaignId: string) =>
-    downloadFile(`/api/performance/sample-csv${buildQuery({ campaign_id: campaignId })}`, 'contoh-performa.csv'),
-  exportOverviewReport: (params: ReportParams) =>
-    downloadFile(`/api/reports/overview/export${buildQuery(params)}`, 'laporan-keseluruhan.csv'),
-  exportCampaignReport: (campaignId: string, params: { from?: string; to?: string }) =>
-    downloadFile(`/api/reports/campaign/${encodeURIComponent(campaignId)}/export${buildQuery(params)}`, 'laporan-kampanye.csv'),
+  downloadSampleCsv: (campaignId: string): Promise<string> =>
+    downloadContent(guarded(performanceService.buildSampleCsv(campaignId))),
+  exportOverviewReport: (params: ReportParams): Promise<string> =>
+    downloadContent(guarded(reportsService.exportOverviewReport(params))),
+  exportCampaignReport: (
+    campaignId: string,
+    params: { from?: string; to?: string },
+  ): Promise<string> =>
+    downloadContent(guarded(reportsService.exportCampaignReport(campaignId, params))),
+
+  /* ---------- Cadangan lokal (khusus Admin) ---------- */
+  downloadBackup: (): Promise<string> => downloadContent(guarded(backupService.exportBackup())),
+  importBackup: (payload: unknown): Promise<import('./local/backup.ts').RestoreResult> =>
+    guarded(backupService.importBackup(payload)),
+  resetDemoData: (): Promise<import('./local/backup.ts').RestoreResult> =>
+    guarded(backupService.resetDemoData()),
 };
