@@ -10,11 +10,20 @@ export interface StatDelta {
 }
 
 const ICON_TONES: Record<Tone, string> = {
-  default: 'bg-neutral-soft text-ink-soft',
-  accent: 'bg-accent-soft text-accent',
-  danger: 'bg-danger-soft text-danger',
-  warn: 'bg-warn-soft text-warn',
-  info: 'bg-info-soft text-info',
+  default: 'bg-neutral-soft text-ink-soft ring-1 ring-neutral-line',
+  accent:
+    'bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)] text-white shadow-[0_8px_18px_-8px_rgb(91_75_255/0.85)]',
+  danger: 'bg-danger-soft text-danger ring-1 ring-danger-line/70',
+  warn: 'bg-warn-soft text-warn ring-1 ring-warn-line/70',
+  info: 'bg-info-soft text-info ring-1 ring-info-line/70',
+};
+
+const GLOWS: Record<Tone, string> = {
+  default: '',
+  accent: 'bg-[radial-gradient(closest-side,rgb(124_108_255/0.14),transparent)]',
+  danger: 'bg-[radial-gradient(closest-side,rgb(220_38_38/0.12),transparent)]',
+  warn: 'bg-[radial-gradient(closest-side,rgb(217_119_6/0.12),transparent)]',
+  info: 'bg-[radial-gradient(closest-side,rgb(59_130_246/0.1),transparent)]',
 };
 
 const DELTA_TONES: Record<StatDelta['sentiment'], string> = {
@@ -26,7 +35,9 @@ const DELTA_TONES: Record<StatDelta['sentiment'], string> = {
 export function DeltaPill({ delta }: { delta: StatDelta }) {
   const Icon = delta.direction === 'up' ? ArrowUpRight : delta.direction === 'down' ? ArrowDownRight : Minus;
   return (
-    <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${DELTA_TONES[delta.sentiment]}`}>
+    <span
+      className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${DELTA_TONES[delta.sentiment]}`}
+    >
       <Icon aria-hidden="true" className="size-3.5" />
       <span className="num">{delta.text}</span>
     </span>
@@ -51,21 +62,27 @@ export function StatCard({
   footer?: ReactNode;
 }) {
   return (
-    <div className="card card-interactive flex min-w-0 flex-col p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="pt-0.5 text-[11.5px] font-semibold uppercase tracking-[0.07em] text-muted">{label}</p>
+    <div className="card card-interactive relative flex min-w-0 flex-col overflow-hidden p-4 sm:p-5">
+      {tone !== 'default' && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute -right-12 -top-14 size-36 rounded-full ${GLOWS[tone]}`}
+        />
+      )}
+      <div className="relative flex items-start justify-between gap-3">
+        <p className="pt-1 text-[11px] font-semibold uppercase tracking-[0.09em] text-muted">{label}</p>
         {Icon && (
-          <span className={`grid size-9 shrink-0 place-items-center rounded-[10px] ${ICON_TONES[tone]}`}>
+          <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${ICON_TONES[tone]}`}>
             <Icon aria-hidden="true" className="size-[18px]" />
           </span>
         )}
       </div>
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="relative mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
         <p className="stat-value text-ink">{value}</p>
         {delta && <DeltaPill delta={delta} />}
       </div>
-      {hint && <div className="mt-2 text-xs leading-relaxed text-muted">{hint}</div>}
-      {footer && <div className="mt-3">{footer}</div>}
+      {hint && <div className="relative mt-2 text-xs leading-relaxed text-muted">{hint}</div>}
+      {footer && <div className="relative mt-3">{footer}</div>}
     </div>
   );
 }

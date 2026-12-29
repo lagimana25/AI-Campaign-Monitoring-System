@@ -21,6 +21,7 @@ import { useAuth } from '../auth/AuthProvider';
 import type { Role } from '../lib/types';
 import { initials } from '../lib/format';
 import { useScrollLock } from '../lib/useScrollLock';
+import { Spinner } from './States';
 import { useToast } from './Toast';
 
 interface NavItem {
@@ -104,54 +105,44 @@ function activeNavLabel(pathname: string, role: Role): string {
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const { notify } = useToast();
-  const [loggingOut, setLoggingOut] = useState(false);
-
+  const { user } = useAuth();
   if (!user) return null;
 
   const workspace = WORKSPACES[user.role];
   const WorkspaceIcon = workspace.icon;
 
-  const handleLogout = async () => {
-    if (loggingOut) return;
-    setLoggingOut(true);
-    await logout();
-    notify('info', 'Anda telah keluar dari sistem.');
-    navigate('/login', { replace: true });
-  };
-
   return (
-    <div className="relative z-10 flex h-full min-h-0 flex-col">
+    <div className="relative z-10 flex h-full min-h-0 flex-col bg-[linear-gradient(180deg,#fbfaff_0%,#ffffff_46%)]">
       <Link
         to="/"
         onClick={onNavigate}
-        className="flex items-center gap-3 border-b border-white/[0.07] px-5 pb-5 pt-6 focus-visible:outline-white"
+        className="flex items-center gap-3 border-b border-line px-5 pb-5 pt-6 focus-visible:outline-accent"
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-accent text-white shadow-[0_6px_18px_-6px_rgb(114_87_232/0.8)]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)] text-white shadow-[0_10px_24px_-10px_rgb(91_75_255/0.85)]">
           <Activity aria-hidden="true" className="size-5" strokeWidth={2.2} />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-semibold leading-tight tracking-[-0.01em] text-white">
+          <span className="block truncate text-[15px] font-semibold leading-tight tracking-[-0.01em] text-ink">
             Campaign Monitor
           </span>
-          <span className="mt-0.5 block text-[11px] font-medium tracking-[0.01em] text-white/45">AI Monitoring System</span>
+          <span className="mt-0.5 block text-[11px] font-medium tracking-[0.01em] text-muted">
+            AI Monitoring System
+          </span>
         </span>
       </Link>
 
-      <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="Navigasi utama">
-        <div className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-3">
-          <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/75">
-            <WorkspaceIcon aria-hidden="true" className="size-3.5 text-accent" />
+      <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-5" aria-label="Navigasi utama">
+        <div className="rounded-2xl border border-accent-line/70 bg-accent-soft/70 px-3.5 py-3">
+          <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-accent-ink">
+            <WorkspaceIcon aria-hidden="true" className="size-3.5" />
             {workspace.label}
           </p>
-          <p className="mt-1 text-[11.5px] leading-relaxed text-white/45">{workspace.description}</p>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-ink-soft/75">{workspace.description}</p>
         </div>
 
         {workspace.nav.map((section) => (
           <div key={section.label}>
-            <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-white/35">
+            <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted">
               {section.label}
             </p>
             <ul className="space-y-1">
@@ -165,18 +156,26 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       onClick={onNavigate}
                       className={({ isActive }) =>
                         clsx(
-                          'group flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150 focus-visible:outline-white',
+                          'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150 focus-visible:outline-accent',
                           isActive
-                            ? 'bg-accent text-white shadow-[0_6px_16px_-6px_rgb(114_87_232/0.65)]'
-                            : 'text-white/60 hover:bg-white/[0.06] hover:text-white',
+                            ? 'bg-accent text-white shadow-[0_10px_24px_-10px_rgb(91_75_255/0.8)]'
+                            : 'text-ink-soft hover:bg-accent-soft/80 hover:text-accent-ink',
                         )
                       }
                     >
-                      <Icon
-                        aria-hidden="true"
-                        className="size-[18px] shrink-0 transition-transform duration-150 group-hover:scale-[1.04]"
-                      />
-                      {item.label}
+                      {({ isActive }) => (
+                        <>
+                          <Icon
+                            aria-hidden="true"
+                            className={clsx(
+                              'size-[18px] shrink-0 transition-transform duration-150 group-hover:scale-[1.05]',
+                              isActive ? 'text-white' : 'text-muted group-hover:text-accent',
+                            )}
+                          />
+                          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                          {isActive && <span className="size-1.5 shrink-0 rounded-full bg-white/85" aria-hidden="true" />}
+                        </>
+                      )}
                     </NavLink>
                   </li>
                 );
@@ -186,38 +185,19 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </nav>
 
-      <div className="space-y-3 border-t border-white/[0.07] px-4 pb-4 pt-4">
-        <div className="rounded-xl border border-white/[0.08] bg-white/[0.035] px-3.5 py-3">
-          <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/75">
-            <FlaskConical aria-hidden="true" className="size-3.5 text-amber-300" />
-            Data Dummy
-          </p>
-          <p className="mt-1 text-[11.5px] leading-relaxed text-white/45">
-            Seluruh kampanye dan performa pada sistem ini adalah data simulasi.
-          </p>
-        </div>
-        <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.035] p-3">
-          <span
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-bold text-white"
-            aria-hidden="true"
-          >
-            {initials(user.full_name)}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-white">{user.full_name}</p>
-            <p className="truncate text-[11px] text-white/45">{user.role_label}</p>
+      <div className="space-y-2.5 border-t border-line px-4 pb-4 pt-4">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-warn-line/70 bg-warn-soft/60 px-3.5 py-3">
+          <FlaskConical aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warn" />
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-warn-ink">Data Dummy</p>
+            <p className="mt-0.5 text-[11.5px] leading-relaxed text-warn-ink/80">
+              Seluruh kampanye dan performa pada sistem ini adalah data simulasi.
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="grid size-8 shrink-0 place-items-center rounded-lg text-white/55 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-white disabled:opacity-50"
-            aria-label="Keluar dari akun"
-            title="Keluar"
-          >
-            <LogOut aria-hidden="true" className="size-4" />
-          </button>
         </div>
+        <p className="px-1 text-[10.5px] leading-relaxed text-muted">
+          Mode lokal · data tersimpan di LocalStorage browser Anda.
+        </p>
       </div>
     </div>
   );
@@ -225,8 +205,11 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { user } = useAuth();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const { user, logout } = useAuth();
+  const { notify } = useToast();
   const location = useLocation();
+  const navigate = useNavigate();
   useScrollLock(drawerOpen);
 
   // Tutup drawer setiap kali rute berubah.
@@ -247,32 +230,41 @@ export function AppShell() {
   const WorkspaceIcon = workspace?.icon;
   const pageLabel = activeNavLabel(location.pathname, user?.role ?? 'marketing_staff');
 
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logout();
+      notify('info', 'Anda telah keluar dari sistem.');
+      navigate('/login', { replace: true });
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-canvas">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col overflow-hidden bg-[linear-gradient(180deg,#111827_0%,#0c1424_100%)] text-white lg:flex">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-24 -top-28 size-72 rounded-full bg-accent/20 blur-3xl"
-        />
+    <div className="relative min-h-screen bg-canvas">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -right-44 -top-52 size-[600px] rounded-full bg-[radial-gradient(closest-side,rgb(124_108_255/0.11),transparent)]" />
+        <div className="absolute bottom-0 left-1/3 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(168_85_247/0.06),transparent)]" />
+      </div>
+
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[268px] flex-col overflow-hidden border-r border-line bg-white/85 shadow-[10px_0_40px_-32px_rgb(18_19_43/0.25)] backdrop-blur-xl lg:flex">
         <SidebarContent />
       </aside>
 
       {drawerOpen && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
           <div
-            className="overlay-enter absolute inset-0 bg-navy-deep/65 backdrop-blur-sm"
+            className="overlay-enter absolute inset-0 bg-navy-deep/45 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
             aria-hidden="true"
           />
-          <aside className="drawer-enter absolute inset-y-0 left-0 flex w-[280px] max-w-[86vw] flex-col overflow-hidden bg-[linear-gradient(180deg,#111827_0%,#0c1424_100%)] text-white shadow-overlay">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-24 -top-28 size-72 rounded-full bg-accent/20 blur-3xl"
-            />
+          <aside className="drawer-enter absolute inset-y-0 left-0 flex w-[284px] max-w-[86vw] flex-col overflow-hidden bg-white text-ink shadow-overlay">
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-lg text-white/65 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-white"
+              className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-lg text-muted transition-colors hover:bg-accent-soft hover:text-accent-ink focus-visible:outline-accent"
               aria-label="Tutup menu navigasi"
             >
               <X aria-hidden="true" className="size-5" />
@@ -282,38 +274,43 @@ export function AppShell() {
         </div>
       )}
 
-      <div className="flex min-h-screen flex-col lg:pl-[264px]">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+      <div className="relative flex min-h-screen flex-col lg:pl-[268px]">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center gap-3 border-b border-line/80 bg-white/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="btn btn-secondary btn-icon lg:hidden"
+            className="btn btn-secondary btn-icon shrink-0 lg:hidden"
             aria-label="Buka menu navigasi"
           >
             <Menu aria-hidden="true" className="size-5" />
           </button>
-          <span className="flex items-center gap-2 lg:hidden">
-            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-white">
-              <Activity aria-hidden="true" className="size-4" strokeWidth={2.2} />
-            </span>
-            <span className="hidden text-sm font-semibold tracking-[-0.01em] text-ink sm:inline lg:hidden">
-              Campaign Monitor
-            </span>
+
+          <span className="truncate text-[15px] font-semibold tracking-[-0.01em] text-ink lg:hidden">
+            {pageLabel}
           </span>
 
-          <div className="hidden min-w-0 items-center gap-2 text-[13px] lg:flex">
-            <span className="flex items-center gap-1.5 font-medium text-ink-soft">
-              {WorkspaceIcon && <WorkspaceIcon aria-hidden="true" className="size-3.5 text-accent" />}
-              {workspace?.label ?? 'Ruang Kerja'}
+          <div className="hidden min-w-0 items-center gap-2.5 lg:flex">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+              {WorkspaceIcon && <WorkspaceIcon aria-hidden="true" className="size-[18px]" />}
             </span>
-            <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-line-strong" />
-            <span className="truncate font-semibold text-ink">{pageLabel}</span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-muted">
+                {workspace?.label ?? 'Ruang Kerja'}
+              </p>
+              <p className="truncate text-[15px] font-semibold leading-tight tracking-[-0.015em] text-ink">
+                {pageLabel}
+              </p>
+            </div>
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 sm:gap-2.5">
+            <span className="hidden items-center gap-1.5 rounded-full border border-warn-line/80 bg-warn-soft px-2.5 py-1.5 text-[11px] font-semibold text-warn-ink md:inline-flex">
+              <FlaskConical aria-hidden="true" className="size-3.5" />
+              Data Dummy
+            </span>
             {user && workspace && (
               <span
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent-line bg-accent-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-accent-ink"
+                className="hidden shrink-0 items-center gap-1.5 rounded-full border border-accent-line bg-accent-soft px-2.5 py-1.5 text-[11px] font-semibold text-accent-ink sm:inline-flex"
                 title={`Masuk sebagai ${user.role_label}`}
                 aria-label={`Role aktif: ${user.role_label}`}
               >
@@ -321,14 +318,45 @@ export function AppShell() {
                 {workspace.shortLabel}
               </span>
             )}
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-ink-soft">
-              <FlaskConical aria-hidden="true" className="size-3.5 text-warn" />
-              Data Dummy
-            </span>
+            <span className="hidden h-8 w-px bg-line sm:block" aria-hidden="true" />
+
+            {user && (
+              <>
+                <div className="flex min-w-0 items-center gap-2.5" title={`${user.full_name} · ${user.role_label}`}>
+                  <span
+                    className={clsx(
+                      'grid size-9 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white shadow-xs ring-2 ring-white',
+                      user.role === 'admin'
+                        ? 'bg-[linear-gradient(135deg,#2a2d55_0%,#12132b_100%)]'
+                        : 'bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)]',
+                    )}
+                    aria-hidden="true"
+                  >
+                    {initials(user.full_name)}
+                  </span>
+                  <span className="hidden min-w-0 sm:block">
+                    <span className="block max-w-[160px] truncate text-[13px] font-semibold leading-tight text-ink">
+                      {user.full_name}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] leading-tight text-muted">{user.role_label}</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="btn btn-ghost btn-icon shrink-0 text-muted hover:text-danger"
+                  aria-label="Keluar dari akun"
+                  title="Keluar"
+                >
+                  {loggingOut ? <Spinner className="size-4" /> : <LogOut aria-hidden="true" className="size-4" />}
+                </button>
+              </>
+            )}
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-[1420px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div key={location.pathname} className="page-enter">
             <Outlet />
           </div>

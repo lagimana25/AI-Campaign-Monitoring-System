@@ -126,7 +126,7 @@ export default function ReportsPage() {
               className={clsx(
                 'inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-colors sm:flex-none sm:gap-2 sm:px-3.5 sm:text-sm',
                 selected
-                  ? 'bg-accent text-white shadow-[0_4px_12px_-4px_rgb(114_87_232/0.55)]'
+                  ? 'bg-accent text-white shadow-[0_6px_16px_-6px_rgb(91_75_255/0.7)]'
                   : 'text-ink-soft hover:bg-neutral-soft hover:text-ink',
               )}
             >

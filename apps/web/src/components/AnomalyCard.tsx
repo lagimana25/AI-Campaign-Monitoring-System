@@ -88,7 +88,7 @@ export function AnomalyCard({
             {anomaly.reason || 'Tidak ada penjelasan dari model.'}
           </p>
         </div>
-        <div className="min-w-0 rounded-xl border border-accent-line bg-[linear-gradient(135deg,#f4f1ff_0%,#fbfaff_100%)] px-3.5 py-3">
+        <div className="min-w-0 rounded-xl border border-accent-line bg-[linear-gradient(135deg,#f0eeff_0%,#fbfaff_100%)] px-3.5 py-3">
           <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-accent-ink">
             <span className="grid size-5 place-items-center rounded-md bg-accent text-white">
               <Lightbulb aria-hidden="true" className="size-3" />

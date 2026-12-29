@@ -27,8 +27,8 @@ export function ModelInfoCard() {
 
   return (
     <div className="card overflow-hidden">
-      <div className="flex items-start gap-3 bg-[linear-gradient(135deg,#111827_0%,#0c1424_100%)] px-4 py-4 text-white sm:px-5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-white shadow-[0_6px_16px_-6px_rgb(114_87_232/0.8)]">
+      <div className="flex items-start gap-3 bg-[linear-gradient(135deg,#12132b_0%,#251b6b_100%)] px-4 py-4 text-white sm:px-5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-white shadow-[0_6px_16px_-6px_rgb(91_75_255/0.85)]">
           <BrainCircuit aria-hidden="true" className="size-5" />
         </span>
         <div className="min-w-0">

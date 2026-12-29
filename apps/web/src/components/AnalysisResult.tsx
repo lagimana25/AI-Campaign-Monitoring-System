@@ -17,11 +17,11 @@ export function AnalysisResult({ result }: { result: AnalysisRunResponse }) {
       <div className="relative overflow-hidden rounded-[14px] border border-accent-line/80 bg-white shadow-xs">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(135deg,#f1edff_0%,#ffffff_62%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(135deg,#f0eeff_0%,#ffffff_62%)]"
         />
         <div className="relative p-4 sm:p-5">
           <div className="flex items-start gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-white shadow-[0_8px_20px_-8px_rgb(114_87_232/0.8)]">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-white shadow-[0_8px_20px_-8px_rgb(91_75_255/0.85)]">
               <Sparkles aria-hidden="true" className="size-5" />
             </span>
             <div className="min-w-0">
@@ -160,7 +160,7 @@ export function AnalysisResult({ result }: { result: AnalysisRunResponse }) {
                             </p>
                             <p className="mt-1.5 text-[13px] leading-relaxed text-ink">{anomaly.reason}</p>
                           </div>
-                          <div className="rounded-xl border border-accent-line bg-[linear-gradient(135deg,#f3efff_0%,#faf8ff_100%)] px-3.5 py-3">
+                          <div className="rounded-xl border border-accent-line bg-[linear-gradient(135deg,#f0eeff_0%,#fbfaff_100%)] px-3.5 py-3">
                             <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-accent-ink">
                               <span className="grid size-5 place-items-center rounded-md bg-accent text-white">
                                 <Lightbulb aria-hidden="true" className="size-3" />

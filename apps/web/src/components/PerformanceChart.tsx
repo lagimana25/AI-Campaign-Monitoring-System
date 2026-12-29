@@ -34,12 +34,12 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Readonl
   if (!point) return null;
   const anomalies = point.anomalyCount ?? 0;
   return (
-    <div className="min-w-[204px] rounded-xl border border-line bg-white px-3.5 py-3 shadow-overlay">
+    <div className="min-w-[204px] rounded-2xl border border-line bg-white/95 px-3.5 py-3 shadow-overlay backdrop-blur-md">
       <p className="text-xs font-semibold text-ink">{formatDate(point.date)}</p>
       <dl className="mt-2 space-y-1.5 text-xs">
         <div className="flex items-center justify-between gap-5">
           <dt className="flex items-center gap-1.5 text-muted">
-            <span className="size-2 rounded-[2px] bg-accent" aria-hidden="true" />
+            <span className="size-2 rounded-[3px] bg-accent" aria-hidden="true" />
             Biaya
           </dt>
           <dd className="num font-semibold text-ink">{formatCurrency(point.cost)}</dd>
@@ -113,7 +113,7 @@ export function PerformanceChart({
       )}
       {data.length === 0 ? (
         <div
-          className="flex items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface-soft px-6 text-center text-sm text-muted"
+          className="flex items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface-soft px-6 text-center text-sm text-muted"
           style={{ height }}
         >
           {emptyMessage}
@@ -124,16 +124,16 @@ export function PerformanceChart({
             <ComposedChart data={data} margin={{ top: 14, right: 6, bottom: 0, left: 0 }} barCategoryGap="18%">
               <defs>
                 <linearGradient id="costBarGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#7257e8" />
-                  <stop offset="100%" stopColor="#a695f5" />
+                  <stop offset="0%" stopColor="#5b4bff" />
+                  <stop offset="100%" stopColor="#b7aeff" />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} stroke="#edeff3" strokeDasharray="3 3" />
+              <CartesianGrid vertical={false} stroke="#eceaf7" strokeDasharray="3 3" />
               <XAxis
                 dataKey="date"
                 tickLine={false}
-                axisLine={{ stroke: '#e6e8ec' }}
-                tick={{ fill: '#667085', fontSize: 11 }}
+                axisLine={{ stroke: '#e9e7f5' }}
+                tick={{ fill: '#6b7090', fontSize: 11 }}
                 tickFormatter={(value: string) => formatDateShort(value)}
                 minTickGap={26}
                 tickMargin={8}
@@ -143,7 +143,7 @@ export function PerformanceChart({
                 tickLine={false}
                 axisLine={false}
                 width={64}
-                tick={{ fill: '#667085', fontSize: 11, fontFamily: 'var(--font-mono)' }}
+                tick={{ fill: '#6b7090', fontSize: 11, fontFamily: 'var(--font-mono)' }}
                 tickFormatter={(value: number) => formatCompactCurrency(value)}
               />
               <YAxis
@@ -153,16 +153,16 @@ export function PerformanceChart({
                 axisLine={false}
                 width={34}
                 allowDecimals={false}
-                tick={{ fill: '#374151', fontSize: 11, fontFamily: 'var(--font-mono)' }}
+                tick={{ fill: '#3a3d5c', fontSize: 11, fontFamily: 'var(--font-mono)' }}
               />
-              <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(114, 87, 232, 0.055)' }} />
+              <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(91, 75, 255, 0.06)' }} />
               <Bar
                 yAxisId="cost"
                 dataKey="cost"
                 name="Biaya"
                 fill="url(#costBarGradient)"
-                radius={[4, 4, 0, 0]}
-                maxBarSize={24}
+                radius={[5, 5, 0, 0]}
+                maxBarSize={26}
                 isAnimationActive={false}
               />
               <Line
@@ -170,11 +170,11 @@ export function PerformanceChart({
                 type="monotone"
                 dataKey="conversions"
                 name="Konversi"
-                stroke="#111827"
+                stroke="#12132b"
                 strokeWidth={2.1}
                 strokeLinecap="round"
                 dot={false}
-                activeDot={{ r: 4.5, strokeWidth: 2, stroke: '#ffffff', fill: '#111827' }}
+                activeDot={{ r: 4.5, strokeWidth: 2, stroke: '#ffffff', fill: '#12132b' }}
                 isAnimationActive={false}
               />
               {anomalies.map((point) => (

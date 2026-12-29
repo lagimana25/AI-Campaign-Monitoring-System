@@ -75,9 +75,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role={toast.tone === 'error' ? 'alert' : 'status'}
-            className={`toast-enter pointer-events-auto flex w-full items-start gap-2.5 rounded-xl border bg-white/95 px-3.5 py-3 text-sm shadow-overlay backdrop-blur ${TONE_STYLES[toast.tone].wrapper}`}
+            className={`toast-enter pointer-events-auto flex w-full items-start gap-2.5 rounded-2xl border bg-white/95 px-4 py-3.5 text-sm shadow-overlay backdrop-blur-md ${TONE_STYLES[toast.tone].wrapper}`}
           >
-            <span className="mt-0.5">{TONE_STYLES[toast.tone].icon}</span>
+            <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-surface-soft">
+              {TONE_STYLES[toast.tone].icon}
+            </span>
             <p className="min-w-0 flex-1 leading-snug break-words">{toast.message}</p>
             <button
               type="button"

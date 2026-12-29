@@ -43,7 +43,7 @@ export function Modal({
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
       <div
-        className="overlay-enter absolute inset-0 bg-navy-deep/55 backdrop-blur-sm"
+        className="overlay-enter absolute inset-0 bg-navy-deep/50 backdrop-blur-md"
         onClick={onClose}
         aria-hidden="true"
       />

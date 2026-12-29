@@ -1,5 +1,16 @@
 import type { ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, Inbox, Info, Loader2, RotateCw, TriangleAlert, WifiOff, type LucideIcon } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Inbox,
+  Info,
+  Loader2,
+  RotateCw,
+  TriangleAlert,
+  WifiOff,
+  type LucideIcon,
+} from 'lucide-react';
 
 export function Spinner({ className = 'size-4' }: { className?: string }) {
   return <Loader2 aria-hidden="true" className={`animate-spin ${className}`} />;
@@ -7,12 +18,17 @@ export function Spinner({ className = 'size-4' }: { className?: string }) {
 
 export function FullPageLoader({ label = 'Memuat…' }: { label?: string }) {
   return (
-    <div className="grid min-h-screen place-items-center bg-canvas px-6" role="status" aria-live="polite">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <span className="grid size-11 place-items-center rounded-xl bg-accent text-white shadow-[0_8px_24px_-8px_rgb(114_87_232/0.8)]">
-          <Loader2 aria-hidden="true" className="size-5 animate-spin" />
+    <div className="relative grid min-h-screen place-items-center overflow-hidden bg-canvas px-6" role="status" aria-live="polite">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_50%_30%,rgb(124_108_255/0.12),transparent_70%)]" />
+      <div className="relative flex flex-col items-center gap-4 text-center">
+        <span className="relative grid size-14 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)] text-white shadow-[0_16px_36px_-14px_rgb(91_75_255/0.9)]">
+          <Activity aria-hidden="true" className="absolute size-7 opacity-25" strokeWidth={2.2} />
+          <Loader2 aria-hidden="true" className="size-6 animate-spin" />
         </span>
-        <p className="text-sm font-medium text-ink-soft">{label}</p>
+        <div>
+          <p className="text-sm font-semibold tracking-[-0.01em] text-ink">Campaign Monitor</p>
+          <p className="mt-1 text-xs text-muted">{label}</p>
+        </div>
       </div>
     </div>
   );
@@ -21,7 +37,9 @@ export function FullPageLoader({ label = 'Memuat…' }: { label?: string }) {
 export function LoadingBlock({ label = 'Memuat data…' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-20 text-center" role="status" aria-live="polite">
-      <Loader2 aria-hidden="true" className="size-6 animate-spin text-accent" />
+      <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent">
+        <Loader2 aria-hidden="true" className="size-5 animate-spin" />
+      </span>
       <p className="text-sm text-muted">{label}</p>
     </div>
   );
@@ -53,7 +71,10 @@ export function InlineAlert({
     success: <CheckCircle2 aria-hidden="true" className="size-[18px] shrink-0 text-success" />,
   };
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm ${styles[tone]} ${className}`}>
+    <div
+      role={tone === 'danger' ? 'alert' : 'status'}
+      className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm ${styles[tone]} ${className}`}
+    >
       <span className="mt-0.5">{icons[tone]}</span>
       <div className="min-w-0 flex-1 leading-relaxed">
         {title && <p className="font-semibold">{title}</p>}
@@ -81,14 +102,15 @@ export function ErrorState({
 }) {
   const Icon = offline ? WifiOff : AlertTriangle;
   return (
-    <div className="card flex flex-col items-center px-6 py-12 text-center" role="alert">
-      <span className="grid size-12 place-items-center rounded-2xl border border-danger-line bg-danger-soft text-danger">
+    <div className="card relative flex flex-col items-center overflow-hidden px-6 py-12 text-center" role="alert">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(ellipse_at_top,rgb(180_35_24/0.08),transparent_70%)]" />
+      <span className="relative grid size-14 place-items-center rounded-2xl border border-danger-line bg-danger-soft text-danger">
         <Icon aria-hidden="true" className="size-6" />
       </span>
-      <h2 className="mt-4 text-base font-semibold text-ink">{title}</h2>
-      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">{message}</p>
+      <h2 className="relative mt-4 text-base font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+      <p className="relative mt-1.5 max-w-md text-sm leading-relaxed text-muted">{message}</p>
       {(onRetry || secondaryAction) && (
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <div className="relative mt-5 flex flex-wrap items-center justify-center gap-2">
           {onRetry && (
             <button type="button" onClick={onRetry} className="btn btn-primary">
               <RotateCw aria-hidden="true" className="size-4" />
@@ -119,10 +141,10 @@ export function EmptyState({
     <div
       className={`flex flex-col items-center rounded-2xl border border-dashed border-line-strong bg-surface-soft text-center ${compact ? 'px-5 py-8' : 'px-6 py-12'}`}
     >
-      <span className="grid size-11 place-items-center rounded-xl border border-line bg-white text-ink-soft shadow-xs">
+      <span className="grid size-12 place-items-center rounded-2xl border border-accent-line/70 bg-white text-accent shadow-xs">
         <Icon aria-hidden="true" className="size-5" />
       </span>
-      <h3 className="mt-3 text-sm font-semibold text-ink">{title}</h3>
+      <h3 className="mt-3.5 text-sm font-semibold text-ink">{title}</h3>
       {description && <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>

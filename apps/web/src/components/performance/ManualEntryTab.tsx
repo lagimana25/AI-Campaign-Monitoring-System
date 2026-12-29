@@ -373,7 +373,7 @@ export function ManualEntryTab({
           <div className="card relative overflow-hidden p-4 sm:p-5">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(135deg,#f3efff_0%,#ffffff_72%)]"
+              className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(135deg,#f0eeff_0%,#ffffff_72%)]"
             />
             <div className="relative">
               <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">Kampanye terpilih</p>

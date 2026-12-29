@@ -154,7 +154,7 @@ export default function CampaignDetailPage() {
         <section className="card relative mt-3 overflow-hidden">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,#f4f1ff_0%,#ffffff_48%)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,#f0eeff_0%,#ffffff_48%)]"
           />
           <div className="relative flex flex-col gap-4 p-4 sm:p-5 xl:flex-row xl:items-start xl:justify-between">
             <div className="min-w-0">
@@ -312,7 +312,7 @@ export default function CampaignDetailPage() {
       <section className="card min-w-0 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-accent">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#7264ff] to-[#4b3bf0] text-white shadow-[0_8px_18px_-8px_rgb(91_75_255/0.85)]">
               <TrendingUp aria-hidden="true" className="size-[18px]" />
             </span>
             <div>
@@ -363,7 +363,8 @@ export default function CampaignDetailPage() {
       <section className="space-y-3.5" aria-label="Daftar anomali">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold tracking-[-0.02em] text-ink">Anomali Terdeteksi</h2>
+            <p className="eyebrow text-[10px]">Anomaly Detection</p>
+            <h2 className="mt-1 text-lg font-semibold tracking-[-0.02em] text-ink">Anomali Terdeteksi</h2>
             <p className="mt-0.5 text-xs text-muted">
               {isStaff
                 ? 'Setiap anomali memuat alasan dari model, saran tindak lanjut, dan status penanganannya.'
@@ -420,7 +421,7 @@ export default function CampaignDetailPage() {
 
       {/* Tabel data harian */}
       <section className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#fbfaff_100%)] px-4 py-4 sm:px-5">
           <div>
             <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Data Performa Harian</h2>
             <p className="mt-0.5 text-xs text-muted">

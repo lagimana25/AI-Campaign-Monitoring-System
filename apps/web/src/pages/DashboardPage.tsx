@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   Activity,
   ArrowRight,
-  BellRing,
   CheckCircle2,
   ClipboardList,
+  Info,
   Lightbulb,
   Megaphone,
   RotateCcw,
@@ -110,8 +110,15 @@ export default function DashboardPage() {
       />
 
       {/* Filter periode & kanal */}
-      <section className="card p-4 sm:p-5" aria-label="Filter dashboard">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+      <section
+        className="card relative overflow-hidden p-4 sm:p-5"
+        aria-label="Filter dashboard"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,rgb(240_238_255/0.65),transparent)]"
+        />
+        <div className="relative flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="grid grid-cols-2 gap-3 sm:flex sm:items-end">
             <div>
               <label htmlFor="dash-from" className="label">
@@ -120,7 +127,7 @@ export default function DashboardPage() {
               <input
                 id="dash-from"
                 type="date"
-                className="input sm:w-[152px]"
+                className="input sm:w-[158px]"
                 value={filters.from}
                 max={filters.to || undefined}
                 onChange={(event) => updateFilter('from', event.target.value)}
@@ -133,14 +140,14 @@ export default function DashboardPage() {
               <input
                 id="dash-to"
                 type="date"
-                className="input sm:w-[152px]"
+                className="input sm:w-[158px]"
                 value={filters.to}
                 min={filters.from || undefined}
                 onChange={(event) => updateFilter('to', event.target.value)}
               />
             </div>
           </div>
-          <div className="sm:w-[196px]">
+          <div className="sm:w-[204px]">
             <label htmlFor="dash-channel" className="label">
               Kanal
             </label>
@@ -164,13 +171,22 @@ export default function DashboardPage() {
               className="btn btn-secondary w-full sm:w-auto"
               onClick={() => setFilters(EMPTY_FILTERS)}
               disabled={!hasFilter}
+              title="Atur ulang filter ke 30 hari terakhir"
             >
               <RotateCcw aria-hidden="true" className="size-4" />
               30 Hari Terakhir
             </button>
           </div>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-muted">
+        <p className="relative mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-relaxed text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className={`size-1.5 rounded-full ${hasFilter ? 'bg-accent' : 'bg-success'}`}
+              aria-hidden="true"
+            />
+            {hasFilter ? 'Filter aktif' : 'Rentang bawaan'}
+          </span>
+          <span aria-hidden="true">·</span>
           {data ? (
             <>
               Menampilkan{' '}
@@ -209,13 +225,41 @@ export default function DashboardPage() {
       {data && (
         <>
           {query.isError && (
-            <p className="rounded-xl border border-warn-line bg-warn-soft px-4 py-2.5 text-xs text-warn-ink" role="status">
+            <p className="rounded-2xl border border-warn-line bg-warn-soft px-4 py-2.5 text-xs text-warn-ink" role="status">
               Gagal memperbarui data terbaru. Menampilkan data terakhir yang berhasil dimuat.
             </p>
           )}
           <DashboardContent data={data} isAdmin={isAdmin} />
         </>
       )}
+    </div>
+  );
+}
+
+function SectionHeading({
+  icon,
+  title,
+  subtitle,
+  tone = 'accent',
+}: {
+  icon: ReactNode;
+  title: string;
+  subtitle?: ReactNode;
+  tone?: 'accent' | 'info' | 'danger' | 'success';
+}) {
+  const tones: Record<string, string> = {
+    accent: 'bg-accent-soft text-accent',
+    info: 'bg-info-soft text-info',
+    danger: 'bg-danger-soft text-danger',
+    success: 'bg-success-soft text-success',
+  };
+  return (
+    <div className="flex items-start gap-3">
+      <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tones[tone]}`}>{icon}</span>
+      <div className="min-w-0">
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-xs leading-relaxed text-muted">{subtitle}</p>}
+      </div>
     </div>
   );
 }
@@ -237,24 +281,22 @@ function DashboardContent({ data, isAdmin }: { data: DashboardResponse; isAdmin:
 
       <section className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="card min-w-0 p-4 sm:p-5">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="flex items-start gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-accent">
-                <TrendingUp aria-hidden="true" className="size-[18px]" />
-              </span>
-              <div>
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Tren Biaya &amp; Konversi</h2>
-                <p className="mt-0.5 text-xs text-muted">
-                  Total harian sesuai filter · {formatNumber(summary.data_rows)} baris data ·{' '}
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <SectionHeading
+              icon={<TrendingUp aria-hidden="true" className="size-[18px]" />}
+              title="Grafik Performa Kampanye"
+              subtitle={
+                <>
+                  Tren biaya &amp; konversi harian sesuai filter · {formatNumber(summary.data_rows)} baris data ·{' '}
                   {formatNumber(summary.total_clicks)} klik · {formatNumber(summary.total_impressions)} impresi
-                </p>
-              </div>
-            </div>
+                </>
+              }
+            />
           </div>
           <div className="mt-4">
             <PerformanceChart
               data={chartData}
-              height={312}
+              height={356}
               emptyMessage="Belum ada data performa pada periode dan kanal yang dipilih."
             />
           </div>
@@ -263,18 +305,28 @@ function DashboardContent({ data, isAdmin }: { data: DashboardResponse; isAdmin:
         <AlertsCard alerts={alerts} isAdmin={isAdmin} />
       </section>
 
-      {isAdmin ? <AdminActivitySection /> : <MarketingReadinessSection />}
+      {isAdmin ? (
+        <AdminActivitySection />
+      ) : (
+        <>
+          <MarketingReadinessSection />
+          <RecentActivitySection />
+        </>
+      )}
 
       <CampaignStatusSection campaigns={campaigns} isAdmin={isAdmin} />
 
       {isAdmin && <BackupRestoreCard />}
 
-      <p className="text-xs leading-relaxed text-muted">
-        <span className="font-semibold text-ink-soft">Cara membaca status:</span> kampanye berstatus{' '}
-        <span className="font-semibold text-danger">Anomali</span> selama masih ada anomali yang belum selesai
-        ditindaklanjuti, dan kembali <span className="font-semibold text-success">Normal</span> setelah semua anomali
-        ditandai Selesai. <span className="font-semibold text-ink-soft">Data Belum Cukup</span> berarti data harian
-        kurang dari 14 hari.
+      <p className="flex items-start gap-2.5 rounded-2xl border border-line bg-surface-soft px-4 py-3 text-xs leading-relaxed text-muted">
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
+        <span>
+          <span className="font-semibold text-ink-soft">Cara membaca status:</span> kampanye berstatus{' '}
+          <span className="font-semibold text-danger">Anomali</span> selama masih ada anomali yang belum selesai
+          ditindaklanjuti, dan kembali <span className="font-semibold text-success">Normal</span> setelah semua anomali
+          ditandai Selesai. <span className="font-semibold text-ink-soft">Data Belum Cukup</span> berarti data harian
+          kurang dari 14 hari.
+        </span>
       </p>
     </>
   );
@@ -356,7 +408,7 @@ function MarketingSummary({ data }: { data: DashboardResponse }) {
         label="Total Konversi"
         value={formatNumber(summary.total_conversions)}
         icon={Target}
-        tone="default"
+        tone="accent"
         delta={buildDelta(summary.conversions_change_pct, formatDeltaPct(summary.conversions_change_pct), 'good-up')}
         hint={`Periode sebelumnya ${formatNumber(summary.previous_period.total_conversions)} konversi`}
       />
@@ -394,33 +446,33 @@ function AlertsCard({ alerts, isAdmin }: { alerts: DashboardResponse['alerts']; 
   return (
     <div className="card flex min-w-0 flex-col p-4 sm:p-5">
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-danger-soft text-danger">
-            {isAdmin ? (
-              <BellRing aria-hidden="true" className="size-[18px]" />
-            ) : (
-              <Lightbulb aria-hidden="true" className="size-[18px]" />
-            )}
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)] text-white shadow-[0_8px_18px_-8px_rgb(91_75_255/0.85)]">
+            <Sparkles aria-hidden="true" className="size-[18px]" />
           </span>
-          <div>
-            <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
-              {isAdmin ? 'Peringatan Terbuka' : 'Rekomendasi AI Terbaru'}
-            </h2>
-            <p className="mt-0.5 text-xs text-muted">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">AI Insights &amp; Anomali</h2>
+              <span className="badge badge-accent">AI</span>
+            </div>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">
               {isAdmin
-                ? 'Anomali terbuka yang perlu ditindaklanjuti Marketing Staff'
+                ? 'Anomali terbuka yang perlu ditindaklanjuti Marketing Staff beserta hasil deteksi model'
                 : 'Anomali terbuka beserta alasan dan saran optimasi dari model'}
             </p>
           </div>
         </div>
         {alerts.total > 0 && (
-          <span className="badge badge-danger shrink-0">{formatNumber(alerts.total)} terbuka</span>
+          <span className="badge badge-danger shrink-0">
+            <span className="badge-dot" aria-hidden="true" />
+            {formatNumber(alerts.total)} terbuka
+          </span>
         )}
       </div>
 
       {alerts.items.length === 0 ? (
-        <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface-soft px-5 py-10 text-center">
-          <span className="grid size-11 place-items-center rounded-xl border border-success-line bg-success-soft text-success">
+        <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface-soft px-5 py-10 text-center">
+          <span className="grid size-12 place-items-center rounded-2xl border border-success-line bg-success-soft text-success">
             <CheckCircle2 aria-hidden="true" className="size-5" />
           </span>
           <p className="mt-3 text-sm font-semibold text-ink">Tidak ada anomali terbuka</p>
@@ -431,7 +483,7 @@ function AlertsCard({ alerts, isAdmin }: { alerts: DashboardResponse['alerts']; 
           </p>
         </div>
       ) : (
-        <ul className="mt-3.5 max-h-[400px] space-y-2.5 overflow-y-auto pr-1">
+        <ul className="mt-3.5 max-h-[318px] space-y-2.5 overflow-y-auto pr-1">
           {alerts.items.map((item) => (
             <li key={item.id}>
               <AlertItemCard item={item} isAdmin={isAdmin} />
@@ -445,7 +497,7 @@ function AlertsCard({ alerts, isAdmin }: { alerts: DashboardResponse['alerts']; 
           untuk melihat seluruh anomali.
         </p>
       )}
-      <p className="mt-3 border-t border-line pt-3 text-[11.5px] leading-relaxed text-muted">
+      <p className="mt-auto border-t border-line pt-3 text-[11.5px] leading-relaxed text-muted">
         {isAdmin
           ? 'Admin memantau status anomali; pembaruan status dan catatan tindak lanjut dilakukan oleh Marketing Staff.'
           : 'Buka detail kampanye untuk mengubah status tindak lanjut dan menulis catatan.'}
@@ -458,7 +510,7 @@ function AlertItemCard({ item, isAdmin }: { item: Detection; isAdmin: boolean })
   return (
     <Link
       to={`/kampanye/${item.campaign_id}?anomali=${item.id}`}
-      className="block rounded-xl border border-line bg-white px-3.5 py-3 transition-all duration-150 hover:border-accent-line hover:bg-accent-soft/30 hover:shadow-xs"
+      className="group block rounded-2xl border border-line bg-white px-3.5 py-3 transition-all duration-150 hover:-translate-y-0.5 hover:border-accent-line hover:bg-accent-soft/30 hover:shadow-xs"
     >
       <div className="flex flex-wrap items-center gap-2">
         <SeverityBadge severity={item.severity} label={item.severity_label} />
@@ -467,7 +519,9 @@ function AlertItemCard({ item, isAdmin }: { item: Detection; isAdmin: boolean })
           <FollowUpBadge status={item.follow_up_status} label={item.follow_up_label} />
         </span>
       </div>
-      <p className="mt-2 text-sm font-semibold leading-snug text-ink">{item.campaign_name}</p>
+      <p className="mt-2 text-sm font-semibold leading-snug text-ink transition-colors group-hover:text-accent-ink">
+        {item.campaign_name}
+      </p>
       <p className="mt-0.5 text-[11.5px] text-muted">
         {item.client_name} · {item.channel}
       </p>
@@ -482,112 +536,142 @@ function AlertItemCard({ item, isAdmin }: { item: Detection; isAdmin: boolean })
   );
 }
 
-function AdminActivitySection() {
+function ActivityListCard({
+  queryKey,
+  eyebrow,
+  title,
+  subtitle,
+  emptyTitle,
+  emptyDescription,
+}: {
+  queryKey: readonly unknown[];
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  emptyTitle: string;
+  emptyDescription: string;
+}) {
   const activityQuery = useQuery({
-    queryKey: ['detections', 'admin-activity'],
+    queryKey,
     queryFn: () => api.detections({ only_anomalies: false, limit: 6 }),
     staleTime: 15_000,
   });
+  const items = activityQuery.data?.detections ?? [];
+
+  return (
+    <div className="card min-w-0 p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-info-soft text-info">
+            <Activity aria-hidden="true" className="size-[18px]" />
+          </span>
+          <div className="min-w-0">
+            <p className="eyebrow text-[10px]">{eyebrow}</p>
+            <h2 className="mt-0.5 text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">{subtitle}</p>
+          </div>
+        </div>
+        <Link to="/kampanye" className="btn btn-secondary btn-sm">
+          Lihat Kampanye
+          <ArrowRight aria-hidden="true" className="size-3.5" />
+        </Link>
+      </div>
+
+      {activityQuery.isLoading && !activityQuery.data && (
+        <div className="mt-4 space-y-2.5" aria-hidden="true">
+          {[0, 1, 2, 3].map((index) => (
+            <div key={index} className="skeleton h-12 w-full" />
+          ))}
+        </div>
+      )}
+
+      {activityQuery.isError && !activityQuery.data && (
+        <InlineAlert
+          tone="danger"
+          className="mt-4"
+          action={
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => activityQuery.refetch()}>
+              Coba lagi
+            </button>
+          }
+        >
+          {errorMessage(activityQuery.error, 'Aktivitas analisis gagal dimuat.')}
+        </InlineAlert>
+      )}
+
+      {activityQuery.data && items.length === 0 && (
+        <div className="mt-4">
+          <EmptyState compact icon={Sparkles} title={emptyTitle} description={emptyDescription} />
+        </div>
+      )}
+
+      {activityQuery.data && items.length > 0 && (
+        <ul className="mt-3.5 grid gap-2 sm:grid-cols-2">
+          {items.map((item) => (
+            <li key={item.id}>
+              <Link
+                to={`/kampanye/${item.campaign_id}${item.is_anomaly ? `?anomali=${item.id}` : ''}`}
+                className="flex h-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-line bg-surface-soft px-3.5 py-3 transition-colors hover:border-accent-line hover:bg-white"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-semibold text-ink">{item.campaign_name}</span>
+                  <span className="mt-0.5 block truncate text-[11.5px] text-muted">
+                    {item.analyzed_by_name ?? 'Sistem'} · {formatDateTime(item.analyzed_at)}
+                  </span>
+                </span>
+                {item.is_anomaly ? (
+                  <SeverityBadge severity={item.severity} label={item.severity_label} />
+                ) : (
+                  <Badge tone="success">Normal</Badge>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function RecentActivitySection() {
+  return (
+    <ActivityListCard
+      queryKey={['detections', 'staff-activity']}
+      eyebrow="Recent Campaign Activity"
+      title="Aktivitas Kampanye Terbaru"
+      subtitle="Hasil deteksi terbaru dari seluruh kampanye yang Anda pantau"
+      emptyTitle="Belum ada aktivitas kampanye"
+      emptyDescription="Hasil analisis AI dan deteksi anomali terbaru akan muncul di sini."
+    />
+  );
+}
+
+function AdminActivitySection() {
   const usersQuery = useQuery({
     queryKey: ['users'],
     queryFn: api.users,
     staleTime: 15_000,
   });
-
-  const items = activityQuery.data?.detections ?? [];
   const users = usersQuery.data?.users ?? [];
 
   return (
     <section className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <div className="card min-w-0 p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-info-soft text-info">
-              <Activity aria-hidden="true" className="size-[18px]" />
-            </span>
-            <div>
-              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Aktivitas Analisis Tim</h2>
-              <p className="mt-0.5 text-xs text-muted">
-                Hasil analisis terbaru seluruh kampanye beserta pelakunya
-              </p>
-            </div>
-          </div>
-          <Link to="/kampanye" className="btn btn-secondary btn-sm">
-            Lihat Kampanye
-            <ArrowRight aria-hidden="true" className="size-3.5" />
-          </Link>
-        </div>
-
-        {activityQuery.isLoading && !activityQuery.data && (
-          <div className="mt-4 space-y-2.5" aria-hidden="true">
-            {[0, 1, 2, 3].map((index) => (
-              <div key={index} className="skeleton h-12 w-full" />
-            ))}
-          </div>
-        )}
-
-        {activityQuery.isError && !activityQuery.data && (
-          <InlineAlert
-            tone="danger"
-            className="mt-4"
-            action={
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => activityQuery.refetch()}>
-                Coba lagi
-              </button>
-            }
-          >
-            {errorMessage(activityQuery.error, 'Aktivitas analisis gagal dimuat.')}
-          </InlineAlert>
-        )}
-
-        {activityQuery.data && items.length === 0 && (
-          <div className="mt-4">
-            <EmptyState
-              compact
-              icon={Sparkles}
-              title="Belum ada aktivitas analisis"
-              description="Hasil analisis AI yang dijalankan Marketing Staff akan tercatat di sini."
-            />
-          </div>
-        )}
-
-        {activityQuery.data && items.length > 0 && (
-          <ul className="mt-3.5 divide-y divide-line">
-            {items.map((item) => (
-              <li key={item.id}>
-                <Link
-                  to={`/kampanye/${item.campaign_id}${item.is_anomaly ? `?anomali=${item.id}` : ''}`}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-2.5 transition-colors hover:bg-surface-soft"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-semibold text-ink">{item.campaign_name}</span>
-                    <span className="mt-0.5 block text-[11.5px] text-muted">
-                      {item.analyzed_by_name ?? 'Sistem'} · {formatDateTime(item.analyzed_at)}
-                    </span>
-                  </span>
-                  {item.is_anomaly ? (
-                    <SeverityBadge severity={item.severity} label={item.severity_label} />
-                  ) : (
-                    <Badge tone="success">Normal</Badge>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <ActivityListCard
+        queryKey={['detections', 'admin-activity']}
+        eyebrow="Recent Campaign Activity"
+        title="Aktivitas Analisis Tim"
+        subtitle="Hasil analisis terbaru seluruh kampanye beserta pelakunya"
+        emptyTitle="Belum ada aktivitas analisis"
+        emptyDescription="Hasil analisis AI yang dijalankan Marketing Staff akan tercatat di sini."
+      />
 
       <div className="card min-w-0 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-accent">
-              <ShieldCheck aria-hidden="true" className="size-[18px]" />
-            </span>
-            <div>
-              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Tim &amp; Kewenangan Role</h2>
-              <p className="mt-0.5 text-xs text-muted">Akun terdaftar dan batas akses tiap role</p>
-            </div>
-          </div>
+          <SectionHeading
+            icon={<ShieldCheck aria-hidden="true" className="size-[18px]" />}
+            title="Tim & Kewenangan Role"
+            subtitle="Akun terdaftar dan batas akses tiap role"
+          />
           <Link to="/pengguna" className="btn btn-secondary btn-sm">
             Kelola
             <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -621,10 +705,10 @@ function AdminActivitySection() {
             {users.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center gap-3 rounded-xl border border-line bg-surface-soft px-3 py-2.5"
+                className="flex items-center gap-3 rounded-2xl border border-line bg-surface-soft px-3 py-2.5"
               >
                 <span
-                  className={`grid size-8 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
+                  className={`grid size-9 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
                     item.role === 'admin' ? 'bg-navy text-white' : 'bg-accent-soft text-accent-ink'
                   }`}
                   aria-hidden="true"
@@ -641,7 +725,7 @@ function AdminActivitySection() {
           </ul>
         )}
 
-        <div className="mt-3.5 space-y-2 rounded-xl border border-line bg-white p-3.5 text-[11.5px] leading-relaxed">
+        <div className="mt-3.5 space-y-2 rounded-2xl border border-line bg-white p-3.5 text-[11.5px] leading-relaxed">
           <div className="flex items-start gap-2">
             <RoleBadge role="admin" label="Admin" />
             <p className="min-w-0 flex-1 text-ink-soft">
@@ -669,14 +753,14 @@ function MarketingReadinessSection() {
 
   return (
     <section className="card overflow-hidden" aria-label="Kesiapan analisis AI">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#fbfaff_100%)] px-4 py-4 sm:px-5">
         <div className="flex items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-accent">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
             <Sparkles aria-hidden="true" className="size-[18px]" />
           </span>
           <div>
             <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Kesiapan Analisis AI</h2>
-            <p className="mt-0.5 text-xs text-muted">
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">
               Minimal {minDays} hari data per kampanye sebelum model Isolation Forest dapat dijalankan.
             </p>
           </div>
@@ -718,11 +802,11 @@ function MarketingReadinessSection() {
       {meta.data && (
         <div className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <div className="min-w-0">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+            <h3 className="eyebrow">
               Perlu dilengkapi ({formatNumber(notReady.length)})
             </h3>
             {notReady.length === 0 ? (
-              <p className="mt-3 flex items-start gap-2 rounded-xl border border-success-line bg-success-soft px-4 py-3 text-xs leading-relaxed text-success-ink">
+              <p className="mt-3 flex items-start gap-2 rounded-2xl border border-success-line bg-success-soft px-4 py-3 text-xs leading-relaxed text-success-ink">
                 <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
                 Semua {formatNumber(campaigns.length)} kampanye sudah memiliki minimal {minDays} hari data dan siap
                 dianalisis.
@@ -732,7 +816,7 @@ function MarketingReadinessSection() {
                 {notReady.slice(0, 5).map((campaign) => (
                   <li
                     key={campaign.id}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface-soft px-3.5 py-2.5"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line bg-surface-soft px-3.5 py-2.5"
                   >
                     <div className="min-w-0 flex-1">
                       <Link
@@ -766,8 +850,8 @@ function MarketingReadinessSection() {
             )}
           </div>
 
-          <div className="min-w-0 rounded-xl border border-line bg-surface-soft p-3.5">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+          <div className="min-w-0 rounded-2xl border border-line bg-surface-soft p-3.5">
+            <h3 className="eyebrow">
               Sudah siap ({formatNumber(ready.length)})
             </h3>
             {ready.length === 0 ? (
@@ -819,13 +903,12 @@ function CampaignStatusSection({
 }) {
   return (
     <section className="card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
-        <div>
-          <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Status Kampanye</h2>
-          <p className="mt-0.5 text-xs text-muted">
-            {campaigns.length} kampanye · diurutkan dari yang paling perlu perhatian
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#fbfaff_100%)] px-4 py-4 sm:px-5">
+        <SectionHeading
+          icon={<Megaphone aria-hidden="true" className="size-[18px]" />}
+          title="Ringkasan Performa Kampanye"
+          subtitle={`${campaigns.length} kampanye · diurutkan dari yang paling perlu perhatian`}
+        />
         <Link to="/kampanye" className="btn btn-secondary btn-sm">
           {isAdmin ? 'Kelola Kampanye' : 'Semua Kampanye'}
           <ArrowRight aria-hidden="true" className="size-3.5" />

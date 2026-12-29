@@ -161,13 +161,14 @@ export function BackupRestoreCard() {
   return (
     <>
       <section className="card overflow-hidden" aria-label="Cadangan dan reset data">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#fbfaff_100%)] px-4 py-4 sm:px-5">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-accent">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
               <DatabaseBackup aria-hidden="true" className="size-[18px]" />
             </span>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Cadangan &amp; Reset Data</h2>
+              <p className="eyebrow text-[10px]">Data Management</p>
+              <h2 className="mt-0.5 text-[15px] font-semibold tracking-[-0.01em] text-ink">Cadangan &amp; Reset Data</h2>
               <p className="mt-0.5 max-w-3xl text-xs leading-relaxed text-muted">
                 Seluruh data aplikasi tersimpan di penyimpanan lokal browser ini (LocalStorage). Unduh cadangan
                 rutin sebelum mengubah data penting, pulihkan cadangan yang pernah diekspor, atau kembalikan data
@@ -182,9 +183,9 @@ export function BackupRestoreCard() {
         </div>
 
         <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-3">
-          <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface-soft p-4">
+          <div className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface-soft p-4 transition-colors hover:border-accent-line">
             <div className="flex items-start gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-white text-ink-soft">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink-soft">
                 <Download aria-hidden="true" className="size-[18px]" />
               </span>
               <div className="min-w-0">
@@ -208,9 +209,9 @@ export function BackupRestoreCard() {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface-soft p-4">
+          <div className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface-soft p-4 transition-colors hover:border-accent-line">
             <div className="flex items-start gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-white text-ink-soft">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink-soft">
                 <Upload aria-hidden="true" className="size-[18px]" />
               </span>
               <div className="min-w-0">
@@ -242,9 +243,9 @@ export function BackupRestoreCard() {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface-soft p-4">
+          <div className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface-soft p-4 transition-colors hover:border-danger-line">
             <div className="flex items-start gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-white text-danger">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white text-danger">
                 <RotateCcw aria-hidden="true" className="size-[18px]" />
               </span>
               <div className="min-w-0">

@@ -412,7 +412,7 @@ function CampaignReportContent({
       <section className="card relative overflow-hidden p-4 sm:p-5" aria-label="Identitas kampanye">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,#f4f1ff_0%,#ffffff_46%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,#f0eeff_0%,#ffffff_46%)]"
         />
         <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">

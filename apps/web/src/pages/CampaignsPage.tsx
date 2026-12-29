@@ -188,9 +188,9 @@ export default function CampaignsPage() {
 
       {query.data && (
         <section className="card overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#fbfaff_100%)] px-4 py-4 sm:px-5">
             <div className="flex items-start gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-accent">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
                 <Megaphone aria-hidden="true" className="size-[18px]" />
               </span>
               <div>
