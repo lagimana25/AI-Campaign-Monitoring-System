@@ -6,15 +6,16 @@ Dokumen ini merangkum hasil verifikasi **arsitektur lokal aktif** (React + TypeS
 
 ## 1. Ringkasan Verifikasi Terakhir
 
-Diverifikasi pada **25 Desember 2026** (Windows, Node 26, path mengandung `&`, dari `apps/web`):
+Diverifikasi pada **29 Desember 2026** (Windows, Node 26, path mengandung `&`, dari `apps/web`):
 
 | Pemeriksaan | Perintah | Hasil |
 |---|---|---|
-| Test otomatis lokal | `node --test tests/*.test.ts` | **91 passed, 0 failed** (15 suite dalam 13 berkas test), durasi ±4,7 dtk |
+| Test otomatis lokal | `node --test tests/*.test.ts` | **91 passed, 0 failed** (15 suite dalam 13 berkas test), durasi ±4,5 dtk |
 | Typecheck frontend | `node node_modules/typescript/bin/tsc -b --pretty false` | exit `0`, tanpa error |
-| Build produksi | `node node_modules/vite/bin/vite.js build` | exit `0`; `dist/assets/index-IDp4lyNo.js` 1.470,70 kB (gzip 352,93 kB), `index-Ysw0mvOy.css` 65,00 kB (gzip 14,23 kB), `worker-DcdIIGQS.js` 83,36 kB; hanya peringatan ukuran chunk > 500 kB |
-| E2E browser Admin | Playwright MCP pada `http://localhost:4173` (build produksi) | Login, dashboard, cadangan/restore/reset, RBAC, CRUD kampanye, laporan + ekspor CSV; tanpa error console; desktop 1440px & mobile 390px tanpa overflow horizontal |
-| E2E browser Marketing Staff | Playwright MCP pada `http://localhost:4173` | Login, dashboard role-aware, akses ditolak, tindak lanjut anomali, input manual, impor CSV, analisis AI via Web Worker (tanpa request API), laporan + ekspor CSV; tanpa error console; desktop & mobile tanpa overflow |
+| Build produksi | `node node_modules/vite/bin/vite.js build` | sukses; `dist/assets/index-BCcjL_zN.js` 1.487,27 kB (gzip 357,12 kB), `index-KvHlu-VB.css` 83,33 kB (gzip 17,85 kB), `worker-DcdIIGQS.js` 83,36 kB; hanya peringatan ukuran chunk > 500 kB |
+| E2E browser Admin | Playwright MCP pada `http://localhost:4173` (build produksi) | Login, dashboard hasil redesign, sidebar/drawer mobile, cadangan/restore/reset, RBAC, CRUD kampanye, laporan + ekspor CSV, halaman 404; tanpa error console; 1440px, 1366×768 & 390px tanpa overflow horizontal |
+| E2E browser Marketing Staff | Playwright MCP pada `http://localhost:4173` | Login, dashboard role-aware, akses ditolak, tindak lanjut anomali, input manual, impor CSV, analisis AI via Web Worker (tanpa request API), laporan + ekspor CSV, drawer mobile; tanpa error console; desktop & mobile tanpa overflow |
+| Verifikasi redesign UI | Playwright MCP interaktif (desktop 1440×900, laptop 1366×768, mobile 390×844) | Login dua kolom beranimasi + validasi field-level, kedua role seluruh halaman utama, modal/drawer, redirect logout; tanpa console error/warning dan tanpa overflow horizontal |
 | Evaluasi model | dihitung di TypeScript dari `evaluationDataset.json` | Recall **100%** (target ≥ 80% LULUS), precision 75,68%, F1 86,15%, accuracy 98,02% (TP 28, FP 9, FN 0, TN 418) |
 
 > Peringatan `ExperimentalWarning: localStorage is not available` dari Node test runner muncul saat modul mengakses `localStorage` tanpa `--localstorage-file`; test memakai `MemoryStorage`, bukan kegagalan. Peringatan ukuran chunk Vite hanya informasi.
@@ -72,9 +73,9 @@ node node_modules/vite/bin/vite.js preview --port 4173
 - Diuji di `tests/ai.test.ts` (termasuk asersi recall ≥ 80%) dan ditampilkan di kartu `ModelInfoCard` pada halaman Analisis AI.
 - Rincian tabel per kampanye, pola, kanal, dan false positive: [`MODEL_EVALUATION.md`](MODEL_EVALUATION.md).
 
-## 5. Verifikasi E2E Browser (25 Desember 2026)
+## 5. Verifikasi E2E Browser (25 Desember 2026 & redesign 29 Desember 2026)
 
-Dijalankan interaktif via Playwright MCP pada **build produksi** (`vite preview`, `http://localhost:4173`). Screenshot dan CSV bukti tersimpan di `apps/web/.playwright-mcp/` (ter-ignore git).
+Dijalankan interaktif via Playwright MCP pada **build produksi** (`vite preview`, `http://localhost:4173`). Screenshot dan CSV bukti tersimpan di `apps/web/.playwright-mcp/` (ter-ignore git). Bagian 5.1–5.2 adalah verifikasi fungsional sebelum redesign; bagian 5.4 mencatat verifikasi ulang menyeluruh setelah redesign antarmuka.
 
 ### 5.1 Admin
 
@@ -114,9 +115,25 @@ Dijalankan interaktif via Playwright MCP pada **build produksi** (`vite preview`
 
 ### 5.3 Bukti Tersimpan (`apps/web/.playwright-mcp/`, ter-ignore git)
 
-Screenshot: `dashboard-admin-1440.png`, `dashboard-admin-390.png`, `dashboard-staff-1440.png`, `dashboard-staff-390.png`, `backup-card-1440.png`, `backup-card-390.png`, `access-denied-1440.png`, `relogin-after-reset-1440.png`, `reports-admin-1440.png`, `reports-overview-admin-1440.png`, `reports-staff-campaign-1440.png`, `followup-done-1440.png`, `manual-entry-saved-1440.png`, `csv-import-preview-1440.png`, `csv-import-done-1440.png`, `analysis-result-1440.png`, `analysis-result-390.png`, dan tangkapan layar pendukung lain.
+Screenshot fungsional: `dashboard-admin-1440.png`, `dashboard-admin-390.png`, `dashboard-staff-1440.png`, `dashboard-staff-390.png`, `backup-card-1440.png`, `backup-card-390.png`, `access-denied-1440.png`, `relogin-after-reset-1440.png`, `reports-admin-1440.png`, `reports-overview-admin-1440.png`, `reports-staff-campaign-1440.png`, `followup-done-1440.png`, `manual-entry-saved-1440.png`, `csv-import-preview-1440.png`, `csv-import-done-1440.png`, `analysis-result-1440.png`, `analysis-result-390.png`, dan tangkapan layar pendukung lain.
+
+Screenshot redesign: `login-desktop3.png`, `login-1366c.png`, `login-mobile.png`, `login-register.png`, `dashboard-admin.png`, `dashboard-admin-top.png`, `dashboard-staff.png`, `campaigns-admin.png`, `campaign-modal.png`, `campaign-detail-admin.png`, `reports-admin.png`, `reports-staff.png`, `users-admin.png`, `access-denied.png`, `performance-manual.png`, `performance-csv.png`, `analysis-page.png`, `analysis-result.png`, `mobile-dashboard-staff.png`, `mobile-drawer.png`, `mobile-campaigns.png`, `mobile-analysis.png`, `mobile-dashboard-admin.png`, `mobile-drawer-admin.png`, `mobile-users-admin.png`, `mobile-campaign-modal.png`, `mobile-reset-confirm.png`.
 
 CSV: `laporan-keseluruhan-2026-11-21-2026-12-20.csv`, `laporan-kampanye-257cd1ea-2026-10-22-2026-12-20.csv`, `laporan-kampanye-534a0ff1-2026-11-11-2026-12-21.csv`, `contoh-performa-257cd1ea.csv`.
+
+### 5.4 Verifikasi Redesign Antarmuka (29 Desember 2026)
+
+| Area | Langkah & hasil |
+|---|---|
+| Login desktop 1440×900 | Layout dua kolom penuh tanpa scroll (`scrollHeight 900`), ilustrasi dashboard AI + mini cards tidak tumpang tindih, headline "Smarter Campaign, Stronger Performance.", 3 feature highlight, tombol akun demo aktif |
+| Login laptop 1366×768 | Media query layar pendek memampatkan spacing; `scrollHeight 768 = viewport` (tanpa scroll halaman), seluruh highlight & kartu login terlihat |
+| Login mobile 390×844 | Tanpa overflow horizontal (`scrollWidth 390`); panel merek disembunyikan, logo + form tampil, tinggi halaman dapat digulir wajar |
+| Validasi & interaksi login | Submit kosong → "Email wajib diisi."/"Kata sandi wajib diisi." fokus `#login-email`; email salah format → "Format email tidak valid."; toggle tampilkan/sembunyikan mengubah `type`, `aria-pressed`, label; kredensial salah → alert "Email atau kata sandi salah…"; klik akun demo mengisi email+sandi; login sukses → dashboard role; mode daftar menampilkan 4 field `register-*` dengan validasi field-level |
+| Logout & redirect | Logout menampilkan toast "Anda telah keluar dari sistem." lalu `/login`; setelah Staff logout dari `/analisis`, login Admin mendarat di `/` Dashboard Admin (bukan "Akses Ditolak") |
+| Admin desktop 1440×900 | Dashboard (kartu kiri/kanan seimbang 555px, grafik 356px), Kampanye (10 baris), modal Tambah Kampanye (`campaign-*`, tutup Esc), Laporan keseluruhan (2 tab, Ekspor CSV), Kelola Pengguna (4 pengguna), Detail Kampanye, `/analisis` → Akses Ditolak, rute tak dikenal → 404; console error 0 |
+| Admin mobile 390×844 | Dashboard, drawer navigasi (link role Admin, body scroll terkunci), Kampanye, Laporan, Kelola Pengguna, modal Tambah Kampanye, dialog konfirmasi Reset Data Demo; semua `scrollWidth 390`, console error 0 |
+| Marketing Staff desktop & mobile | Dashboard, Input Performa Manual (simpan 2026-12-21 → toast sukses & tanggal berikutnya 2026-12-22), Impor CSV, Analisis AI (1 kampanye → "Hasil Analisis AI", 61 baris, 5 anomali), Laporan per Kampanye, tindak lanjut anomali ke `done` + catatan → toast "Status tindak lanjut berhasil diperbarui.", `/pengguna` → Akses Ditolak; screenshot mobile untuk dashboard, drawer, kampanye, analisis; `scrollWidth 390`, console error 0 |
+| Kebersihan data | Setelah seluruh E2E, Admin menjalankan **Reset Data Demo** → toast sukses; LocalStorage kembali ke seed bersih 4 pengguna / 10 kampanye / 455 performa / 455 deteksi / 37 anomali (`done` 23, `reviewing` 7, `new` 7) |
 
 ## 6. Angka Seed Bersih (Acuan)
 

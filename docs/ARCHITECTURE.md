@@ -222,7 +222,7 @@ Semua halaman kecuali `/login` berada di bawah `RequireAuth` → `AppShell`.
 
 | Path | Halaman | Role | Isi utama |
 |---|---|---|---|
-| `/login` | `LoginPage` | publik | Masuk email + sandi, tombol isi akun demo, mode "Daftar sebagai Marketing Staff" (nama, email, sandi + konfirmasi; tanpa pilihan role) |
+| `/login` | `LoginPage` | publik | Layout dua kolom: panel merek + ilustrasi dashboard AI beranimasi (grafik SVG, mini card mengapung, 3 highlight) dan kartu "Welcome Back" dengan validasi field-level, tampilkan/sembunyikan kata sandi, tombol isi akun demo, serta mode "Daftar sebagai Marketing Staff" (nama, email, sandi + konfirmasi; tanpa pilihan role) |
 | `/` | `DashboardPage` | semua (konten per role) | Admin: ringkasan sistem, peringatan terbuka (read-only), aktivitas analisis, tim & role, CTA laporan/pengguna, kartu **Cadangan & Reset Data**. Staff: biaya, konversi, anomali aktif, siap dianalisis, rekomendasi AI, kesiapan analisis |
 | `/kampanye` | `CampaignsPage` | semua (mutasi Admin) | Tabel, pencarian, filter kanal/status; tombol Tambah/Edit/Hapus hanya Admin |
 | `/kampanye/:campaignId` | `CampaignDetailPage` | semua | Metrik, grafik tren + penanda anomali, kartu anomali; Admin read-only ("Hanya lihat"), Staff editor tindak lanjut; deep link `?anomali=<id>` |
@@ -234,17 +234,18 @@ Semua halaman kecuali `/login` berada di bawah `RequireAuth` → `AppShell`.
 | `*` | `NotFoundPage` | semua | Halaman tidak ditemukan |
 
 - `RoleRoute` mengarahkan pengguna tanpa hak ke `/akses-ditolak`.
-- `AppShell` memisahkan "Ruang Admin" dan "Ruang Marketing", menampilkan breadcrumb, chip role, dan badge **Data Dummy**.
+- `AppShell` memisahkan "Ruang Admin" dan "Ruang Marketing", menampilkan sidebar terang + kartu workspace, topbar dengan judul halaman aktif, chip role, badge **Data Dummy**, dan menu profil/logout; di layar < `lg` sidebar berubah menjadi drawer aksesibel (`role="dialog"`, scroll lock, Esc).
+- Logout sengaja tidak menyimpan rute asal sebagai `state.from`; login berikutnya selalu mendarat di `/` sesuai role (sedangkan sesi kedaluwarsa/deep link tetap diarahkan kembali ke rute semula).
 - `BackupRestoreCard` (Admin-only): 3 aksi (Unduh Cadangan, Pulihkan Cadangan via file input `#backup-restore-file`, Reset Data Demo) + dialog konfirmasi + toast + `InlineAlert` untuk error berkas; restore invalid tidak menutup dialog; `requires_relogin` → toast info, logout, `queryClient.clear()`.
 
 ### 8.2 Data Fetching & UX
 
 - TanStack Query dengan invalidasi setelah mutasi; error validasi ditampilkan per field (`.field-error`).
 - Semua state mencakup loading (skeleton), kosong, error (dengan aksi coba lagi), sukses.
-- Tema Tailwind v4 (`src/index.css` `@theme`): kanvas abu terang, ink navy, aksen ungu; font Inter Variable + JetBrains Mono Variable via `@fontsource-variable` (tanpa CDN).
-- Kelas utilitas mentah dipertahankan: `.card`, `.btn-*`, `.badge-*`, `.input`, `.select`, `.field-error`, `.table-scroll`, `table.data`, `.num-cell`, `.skeleton`, `.stat-value`.
-- Dialog aksesibel (`role="dialog"`, `aria-modal`, fokus awal, Esc, scroll lock); tab laporan `role="tablist"`, roving `tabIndex`, navigasi keyboard, label pendek di layar sempit.
-- Responsif terverifikasi 1440px dan 390px tanpa overflow horizontal; ikon dekoratif `aria-hidden`.
+- Tema Tailwind v4 (`src/index.css` `@theme`): kanvas lavender lembut `#f5f4fc`, ink navy `#12132b`, aksen Electric Indigo `#5b4bff` (hover `#4737eb`, soft `#f0eeff`, line `#d7d2ff`, ink `#392bc7`), status hijau/kuning/merah; font Inter Variable + JetBrains Mono Variable via `@fontsource-variable` (tanpa CDN).
+- Kelas utilitas mentah dipertahankan: `.card`, `.btn-*`, `.badge-*`, `.input`, `.select`, `.field-error`, `.table-scroll`, `table.data`, `.num-cell`, `.skeleton`, `.stat-value`; ditambah utilitas animasi native (`.login-aurora`, `.login-grid`, `.login-orb`, `.glass-card`, `.anim-fade-up`, `.anim-fade-in`, `.anim-float*`, `.anim-delay-*`, `.svg-draw*`, `.chart-area-reveal`, `.bar-rise`, `.status-ping`, `.typing-dot`, `.eyebrow`) dan media query `prefers-reduced-motion` (tanpa Framer Motion/dependensi animasi tambahan).
+- Dialog aksesibel (`role="dialog"`, `aria-modal`, fokus awal, Esc, scroll lock); tab laporan `role="tablist"`, roving `tabIndex`, navigasi keyboard, label pendek di layar sempit; modal di layar kecil memakai panel bawah dengan isi dapat digulir.
+- Responsif terverifikasi 1440px, 1366×768, dan 390px tanpa overflow horizontal; ikon dekoratif `aria-hidden`; form login memadatkan jarak pada layar laptop pendek (`max-height: 820px`) agar muat tanpa scroll halaman.
 
 ## 9. Keputusan Desain Penting
 
@@ -269,6 +270,8 @@ Semua halaman kecuali `/login` berada di bawah `RequireAuth` → `AppShell`.
 | D17 | Fallback seed saat DB rusak & fallback memori saat storage gagal | Aplikasi tetap dapat dimuat/dipakai; kerusakan tidak membuat layar kosong permanen. |
 | D18 | Worker gagal → eksekusi langsung | Analisis tetap berfungsi di lingkungan tanpa Worker; error domain tidak disamarkan. |
 | D19 | Backend lama & `supabase/` dipertahankan, tidak dipakai runtime | Jejak migrasi & perbandingan tetap dapat diaudit; tidak ada penghapusan destruktif. |
+| D20 | Redesign antarmuka memakai CSS/Tailwind native tanpa Framer Motion | Animasi login, hover, dan transisi tetap halus namun ringan, menghormati `prefers-reduced-motion`, dan tidak menambah dependensi runtime. |
+| D21 | Logout sengaja tidak membawa `state.from` | Menghindari login akun lain mendarat di rute role sebelumnya (mis. Admin terkena "Akses Ditolak" setelah Staff logout dari `/analisis`). |
 
 ## 10. Risiko & Mitigasi
 
