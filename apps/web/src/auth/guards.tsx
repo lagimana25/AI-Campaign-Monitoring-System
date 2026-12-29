@@ -5,14 +5,14 @@ import { AccessDenied } from '../pages/AccessDeniedPage';
 import { FullPageLoader } from '../components/States';
 
 export function RequireAuth() {
-  const { status } = useAuth();
+  const { status, justLoggedOut } = useAuth();
   const location = useLocation();
 
   if (status === 'checking') {
     return <FullPageLoader label="Memeriksa sesi Anda…" />;
   }
   if (status !== 'authenticated') {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return <Navigate to="/login" replace state={justLoggedOut ? undefined : { from: location }} />;
   }
   return <Outlet />;
 }

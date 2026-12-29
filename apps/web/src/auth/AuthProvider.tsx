@@ -17,6 +17,9 @@ interface AuthContextValue {
   user: User | null;
   status: AuthStatus;
   sessionExpired: boolean;
+  /** True setelah pengguna keluar sengaja, agar guard tidak menyimpan rute asal sebagai tujuan login. */
+  justLoggedOut: boolean;
+  clearJustLoggedOut: () => void;
   login: (email: string, password: string) => Promise<User>;
   register: (fullName: string, email: string, password: string) => Promise<User>;
   logout: () => Promise<void>;
@@ -36,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(() => (getStoredToken() ? getStoredUser() : null));
   const [status, setStatus] = useState<AuthStatus>(() => (getStoredToken() ? 'checking' : 'guest'));
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [justLoggedOut, setJustLoggedOut] = useState(false);
   const bootstrapping = useRef(true);
 
   // Validasi token tersimpan sekali saat aplikasi dimuat.
@@ -77,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearStoredAuth();
       setUser(null);
       setStatus('guest');
+      setJustLoggedOut(false);
       setSessionExpired((expired) => expired || true);
     };
     window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
@@ -89,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       storeAuth(response.access_token, response.user);
       setUser(response.user);
       setSessionExpired(false);
+      setJustLoggedOut(false);
       setStatus('authenticated');
       return response.user;
     } catch (error) {
@@ -102,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       storeAuth(response.access_token, response.user);
       setUser(response.user);
       setSessionExpired(false);
+      setJustLoggedOut(false);
       setStatus('authenticated');
       return response.user;
     } catch (error) {
@@ -118,8 +125,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearStoredAuth();
     setUser(null);
     setSessionExpired(false);
+    setJustLoggedOut(true);
     setStatus('guest');
   }, []);
+
+  const clearJustLoggedOut = useCallback(() => setJustLoggedOut(false), []);
 
   const syncUser = useCallback((next: User) => {
     storeUser(next);
@@ -127,8 +137,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, status, sessionExpired, login, register, logout, syncUser }),
-    [user, status, sessionExpired, login, register, logout, syncUser],
+    () => ({ user, status, sessionExpired, justLoggedOut, clearJustLoggedOut, login, register, logout, syncUser }),
+    [user, status, sessionExpired, justLoggedOut, clearJustLoggedOut, login, register, logout, syncUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
