@@ -19,9 +19,9 @@ export function Spinner({ className = 'size-4' }: { className?: string }) {
 export function FullPageLoader({ label = 'Memuat…' }: { label?: string }) {
   return (
     <div className="relative grid min-h-screen place-items-center overflow-hidden bg-canvas px-6" role="status" aria-live="polite">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_50%_30%,rgb(124_108_255/0.12),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_50%_30%,rgb(114_87_232/0.12),transparent_70%)]" />
       <div className="relative flex flex-col items-center gap-4 text-center">
-        <span className="relative grid size-14 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)] text-white shadow-[0_16px_36px_-14px_rgb(91_75_255/0.9)]">
+        <span className="relative grid size-14 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7257e8_0%,#5b42d0_100%)] text-white shadow-[0_16px_36px_-14px_rgb(114_87_232/0.9)]">
           <Activity aria-hidden="true" className="absolute size-7 opacity-25" strokeWidth={2.2} />
           <Loader2 aria-hidden="true" className="size-6 animate-spin" />
         </span>

@@ -23,6 +23,7 @@ import { initials } from '../lib/format';
 import { useScrollLock } from '../lib/useScrollLock';
 import { Spinner } from './States';
 import { useToast } from './Toast';
+import { NotificationsMenu } from './NotificationsMenu';
 
 interface NavItem {
   to: string;
@@ -112,13 +113,13 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const WorkspaceIcon = workspace.icon;
 
   return (
-    <div className="relative z-10 flex h-full min-h-0 flex-col bg-[linear-gradient(180deg,#fbfaff_0%,#ffffff_46%)]">
+    <div className="relative z-10 flex h-full min-h-0 flex-col bg-[linear-gradient(180deg,#f9fafb_0%,#ffffff_46%)]">
       <Link
         to="/"
         onClick={onNavigate}
         className="flex items-center gap-3 border-b border-line px-5 pb-5 pt-6 focus-visible:outline-accent"
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)] text-white shadow-[0_10px_24px_-10px_rgb(91_75_255/0.85)]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#7257e8_0%,#5b42d0_100%)] text-white shadow-[0_10px_24px_-10px_rgb(114_87_232/0.85)]">
           <Activity aria-hidden="true" className="size-5" strokeWidth={2.2} />
         </span>
         <span className="min-w-0">
@@ -158,7 +159,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                         clsx(
                           'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150 focus-visible:outline-accent',
                           isActive
-                            ? 'bg-accent text-white shadow-[0_10px_24px_-10px_rgb(91_75_255/0.8)]'
+                            ? 'bg-accent text-white shadow-[0_10px_24px_-10px_rgb(114_87_232/0.8)]'
                             : 'text-ink-soft hover:bg-accent-soft/80 hover:text-accent-ink',
                         )
                       }
@@ -245,11 +246,11 @@ export function AppShell() {
   return (
     <div className="relative min-h-screen bg-canvas">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-44 -top-52 size-[600px] rounded-full bg-[radial-gradient(closest-side,rgb(124_108_255/0.11),transparent)]" />
-        <div className="absolute bottom-0 left-1/3 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(168_85_247/0.06),transparent)]" />
+        <div className="absolute -right-44 -top-52 size-[600px] rounded-full bg-[radial-gradient(closest-side,rgb(114_87_232/0.11),transparent)]" />
+        <div className="absolute bottom-0 left-1/3 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(74_50_196/0.06),transparent)]" />
       </div>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[268px] flex-col overflow-hidden border-r border-line bg-white/85 shadow-[10px_0_40px_-32px_rgb(18_19_43/0.25)] backdrop-blur-xl lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[268px] flex-col overflow-hidden border-r border-line bg-white/85 shadow-[10px_0_40px_-32px_rgb(17_24_39/0.25)] backdrop-blur-xl lg:flex">
         <SidebarContent />
       </aside>
 
@@ -320,6 +321,8 @@ export function AppShell() {
             )}
             <span className="hidden h-8 w-px bg-line sm:block" aria-hidden="true" />
 
+            <NotificationsMenu />
+
             {user && (
               <>
                 <div className="flex min-w-0 items-center gap-2.5" title={`${user.full_name} · ${user.role_label}`}>
@@ -327,8 +330,8 @@ export function AppShell() {
                     className={clsx(
                       'grid size-9 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white shadow-xs ring-2 ring-white',
                       user.role === 'admin'
-                        ? 'bg-[linear-gradient(135deg,#2a2d55_0%,#12132b_100%)]'
-                        : 'bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)]',
+                        ? 'bg-[linear-gradient(135deg,#1f2937_0%,#111827_100%)]'
+                        : 'bg-[linear-gradient(135deg,#7257e8_0%,#5b42d0_100%)]',
                     )}
                     aria-hidden="true"
                   >

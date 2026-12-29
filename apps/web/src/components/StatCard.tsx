@@ -12,7 +12,7 @@ export interface StatDelta {
 const ICON_TONES: Record<Tone, string> = {
   default: 'bg-neutral-soft text-ink-soft ring-1 ring-neutral-line',
   accent:
-    'bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)] text-white shadow-[0_8px_18px_-8px_rgb(91_75_255/0.85)]',
+    'bg-[linear-gradient(135deg,#7257e8_0%,#5b42d0_100%)] text-white shadow-[0_8px_18px_-8px_rgb(114_87_232/0.85)]',
   danger: 'bg-danger-soft text-danger ring-1 ring-danger-line/70',
   warn: 'bg-warn-soft text-warn ring-1 ring-warn-line/70',
   info: 'bg-info-soft text-info ring-1 ring-info-line/70',
@@ -20,7 +20,7 @@ const ICON_TONES: Record<Tone, string> = {
 
 const GLOWS: Record<Tone, string> = {
   default: '',
-  accent: 'bg-[radial-gradient(closest-side,rgb(124_108_255/0.14),transparent)]',
+  accent: 'bg-[radial-gradient(closest-side,rgb(114_87_232/0.14),transparent)]',
   danger: 'bg-[radial-gradient(closest-side,rgb(220_38_38/0.12),transparent)]',
   warn: 'bg-[radial-gradient(closest-side,rgb(217_119_6/0.12),transparent)]',
   info: 'bg-[radial-gradient(closest-side,rgb(59_130_246/0.1),transparent)]',

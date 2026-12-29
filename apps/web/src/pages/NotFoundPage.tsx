@@ -7,7 +7,7 @@ export default function NotFoundPage() {
       <section className="card relative w-full overflow-hidden px-6 py-10 text-center sm:px-10 sm:py-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,rgba(91,75,255,0.14),transparent_70%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,rgba(114,87,232,0.14),transparent_70%)]"
         />
         <div className="relative flex flex-col items-center">
           <span className="grid size-16 place-items-center rounded-2xl border border-accent-line bg-accent-soft text-accent shadow-xs ring-8 ring-accent-soft/60">

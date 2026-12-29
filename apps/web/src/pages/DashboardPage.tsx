@@ -116,7 +116,7 @@ export default function DashboardPage() {
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,rgb(240_238_255/0.65),transparent)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,rgb(242_239_255/0.65),transparent)]"
         />
         <div className="relative flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="grid grid-cols-2 gap-3 sm:flex sm:items-end">
@@ -447,7 +447,7 @@ function AlertsCard({ alerts, isAdmin }: { alerts: DashboardResponse['alerts']; 
     <div className="card flex min-w-0 flex-col p-4 sm:p-5">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)] text-white shadow-[0_8px_18px_-8px_rgb(91_75_255/0.85)]">
+          <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#7257e8_0%,#5b42d0_100%)] text-white shadow-[0_8px_18px_-8px_rgb(114_87_232/0.85)]">
             <Sparkles aria-hidden="true" className="size-[18px]" />
           </span>
           <div className="min-w-0">
@@ -753,7 +753,7 @@ function MarketingReadinessSection() {
 
   return (
     <section className="card overflow-hidden" aria-label="Kesiapan analisis AI">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#fbfaff_100%)] px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#f9fafb_100%)] px-4 py-4 sm:px-5">
         <div className="flex items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
             <Sparkles aria-hidden="true" className="size-[18px]" />
@@ -903,7 +903,7 @@ function CampaignStatusSection({
 }) {
   return (
     <section className="card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#fbfaff_100%)] px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#f9fafb_100%)] px-4 py-4 sm:px-5">
         <SectionHeading
           icon={<Megaphone aria-hidden="true" className="size-[18px]" />}
           title="Ringkasan Performa Kampanye"

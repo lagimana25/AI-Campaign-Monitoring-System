@@ -119,21 +119,21 @@ export function PerformanceChart({
           {emptyMessage}
         </div>
       ) : (
-        <div style={{ width: '100%', height }}>
+        <div className="chart-reveal" style={{ width: '100%', height }}>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} margin={{ top: 14, right: 6, bottom: 0, left: 0 }} barCategoryGap="18%">
               <defs>
                 <linearGradient id="costBarGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#5b4bff" />
-                  <stop offset="100%" stopColor="#b7aeff" />
+                  <stop offset="0%" stopColor="#7257e8" />
+                  <stop offset="100%" stopColor="#a695f5" />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} stroke="#eceaf7" strokeDasharray="3 3" />
+              <CartesianGrid vertical={false} stroke="#eceff3" strokeDasharray="3 3" />
               <XAxis
                 dataKey="date"
                 tickLine={false}
-                axisLine={{ stroke: '#e9e7f5' }}
-                tick={{ fill: '#6b7090', fontSize: 11 }}
+                axisLine={{ stroke: '#e6e8ec' }}
+                tick={{ fill: '#667085', fontSize: 11 }}
                 tickFormatter={(value: string) => formatDateShort(value)}
                 minTickGap={26}
                 tickMargin={8}
@@ -143,7 +143,7 @@ export function PerformanceChart({
                 tickLine={false}
                 axisLine={false}
                 width={64}
-                tick={{ fill: '#6b7090', fontSize: 11, fontFamily: 'var(--font-mono)' }}
+                tick={{ fill: '#667085', fontSize: 11, fontFamily: 'var(--font-mono)' }}
                 tickFormatter={(value: number) => formatCompactCurrency(value)}
               />
               <YAxis
@@ -153,9 +153,9 @@ export function PerformanceChart({
                 axisLine={false}
                 width={34}
                 allowDecimals={false}
-                tick={{ fill: '#3a3d5c', fontSize: 11, fontFamily: 'var(--font-mono)' }}
+                tick={{ fill: '#374151', fontSize: 11, fontFamily: 'var(--font-mono)' }}
               />
-              <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(91, 75, 255, 0.06)' }} />
+              <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(114, 87, 232, 0.055)' }} />
               <Bar
                 yAxisId="cost"
                 dataKey="cost"
@@ -170,11 +170,11 @@ export function PerformanceChart({
                 type="monotone"
                 dataKey="conversions"
                 name="Konversi"
-                stroke="#12132b"
+                stroke="#111827"
                 strokeWidth={2.1}
                 strokeLinecap="round"
                 dot={false}
-                activeDot={{ r: 4.5, strokeWidth: 2, stroke: '#ffffff', fill: '#12132b' }}
+                activeDot={{ r: 4.5, strokeWidth: 2, stroke: '#ffffff', fill: '#111827' }}
                 isAnimationActive={false}
               />
               {anomalies.map((point) => (

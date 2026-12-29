@@ -121,9 +121,9 @@ export default function AnalysisPage() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
         <div className="min-w-0 space-y-5">
           <form onSubmit={handleSubmit} noValidate className="card overflow-hidden">
-            <div className="border-b border-line bg-[linear-gradient(135deg,#f0eeff_0%,#ffffff_62%)] px-4 py-4 sm:px-5">
+            <div className="border-b border-line bg-[linear-gradient(135deg,#f2efff_0%,#ffffff_62%)] px-4 py-4 sm:px-5">
               <div className="flex items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-white shadow-[0_6px_16px_-6px_rgb(91_75_255/0.8)]">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-white shadow-[0_6px_16px_-6px_rgb(114_87_232/0.8)]">
                   <Sparkles aria-hidden="true" className="size-5" />
                 </span>
                 <div className="min-w-0">

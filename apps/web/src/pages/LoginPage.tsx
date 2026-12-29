@@ -60,7 +60,7 @@ function HeroIllustration() {
     <div className="relative w-full max-w-[600px]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-6 rounded-[36px] bg-[radial-gradient(closest-side,rgb(124_108_255/0.4),transparent)] blur-2xl"
+        className="pointer-events-none absolute -inset-6 rounded-[36px] bg-[radial-gradient(closest-side,rgb(114_87_232/0.4),transparent)] blur-2xl"
       />
 
       {/* Kartu dashboard utama */}
@@ -106,17 +106,17 @@ function HeroIllustration() {
             </div>
           </div>
 
-          <div className="relative mt-3 overflow-hidden rounded-xl border border-white/10 bg-[#0c0a2e]/55 px-1.5 pb-5 pt-2.5">
+          <div className="relative mt-3 overflow-hidden rounded-xl border border-white/10 bg-[#0b1220]/55 px-1.5 pb-5 pt-2.5">
             <svg viewBox="0 0 480 140" className="h-auto w-full" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="heroCostFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8b7dff" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#8b7dff" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#7257e8" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#7257e8" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="heroCostLine" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#a99fff" />
-                  <stop offset="55%" stopColor="#c4bcff" />
-                  <stop offset="100%" stopColor="#7dd3fc" />
+                  <stop offset="0%" stopColor="#a695f5" />
+                  <stop offset="55%" stopColor="#bfb1ff" />
+                  <stop offset="100%" stopColor="#bfb1ff" />
                 </linearGradient>
               </defs>
 
@@ -136,7 +136,7 @@ function HeroIllustration() {
                     width="18"
                     height={h}
                     rx="4"
-                    fill="rgba(139,125,255,0.22)"
+                    fill="rgba(114,87,232,0.28)"
                     className="bar-rise"
                     style={{ animationDelay: `${0.25 + index * 0.06}s` }}
                   />
@@ -165,7 +165,7 @@ function HeroIllustration() {
               <path
                 d="M0,118 C50,113 72,104 104,108 C144,113 168,86 204,91 C244,97 268,76 304,79 C344,83 374,63 414,68 C444,71 462,58 480,61"
                 fill="none"
-                stroke="#7dd3fc"
+                stroke="#bfb1ff"
                 strokeWidth="2"
                 strokeDasharray="5 6"
                 strokeLinecap="round"
@@ -176,8 +176,8 @@ function HeroIllustration() {
 
               {/* Titik anomali */}
               <g className="chart-area-reveal">
-                <circle cx="266" cy="43" r="11" fill="rgba(251,113,133,0.22)" />
-                <circle cx="266" cy="43" r="4.5" fill="#fb7185" stroke="#ffffff" strokeWidth="1.8" />
+                <circle cx="266" cy="43" r="11" fill="rgba(220,38,38,0.24)" />
+                <circle cx="266" cy="43" r="4.5" fill="#dc2626" stroke="#ffffff" strokeWidth="1.8" />
               </g>
             </svg>
 
@@ -198,7 +198,7 @@ function HeroIllustration() {
         className="anim-float glass-card absolute right-0 top-0 hidden w-[212px] rounded-2xl p-3 xl:block"
       >
         <div className="flex items-start gap-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-400/80 to-violet-500/80 text-white shadow-[0_6px_16px_-6px_rgb(124_108_255/0.9)]">
+          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-hover text-white shadow-[0_6px_16px_-6px_rgb(114_87_232/0.9)]">
             <Sparkles className="size-4" />
           </span>
           <div className="min-w-0 flex-1">
@@ -207,10 +207,10 @@ function HeroIllustration() {
               CPA turun 12% setelah optimasi audiens.
             </p>
             <span className="mt-1.5 flex items-center gap-1 whitespace-nowrap">
-              <span className="typing-dot size-1 rounded-full bg-indigo-200" />
-              <span className="typing-dot size-1 rounded-full bg-indigo-200 [animation-delay:0.15s]" />
-              <span className="typing-dot size-1 rounded-full bg-indigo-200 [animation-delay:0.3s]" />
-              <span className="ml-1 text-[9.5px] font-medium text-indigo-200/70">menganalisis 455 baris data</span>
+              <span className="typing-dot size-1 rounded-full bg-[#d7cffa]" />
+              <span className="typing-dot size-1 rounded-full bg-[#d7cffa] [animation-delay:0.15s]" />
+              <span className="typing-dot size-1 rounded-full bg-[#d7cffa] [animation-delay:0.3s]" />
+              <span className="ml-1 text-[9.5px] font-medium text-[#d7cffa]/70">menganalisis 455 baris data</span>
             </span>
           </div>
         </div>
@@ -378,21 +378,21 @@ export default function LoginPage() {
         <div aria-hidden="true" className="login-grid pointer-events-none absolute inset-0" />
         <div
           aria-hidden="true"
-          className="login-orb -left-24 top-1/4 size-[340px] bg-[#6d5dff]/45"
+          className="login-orb -left-24 top-1/4 size-[340px] bg-[#7257e8]/45"
         />
         <div
           aria-hidden="true"
-          className="login-orb -right-20 top-10 size-[300px] bg-[#3b82f6]/30 [animation-delay:-6s]"
+          className="login-orb -right-20 top-10 size-[300px] bg-[#5b42d0]/30 [animation-delay:-6s]"
         />
         <div
           aria-hidden="true"
-          className="login-orb bottom-[-120px] left-1/3 size-[360px] bg-[#a855f7]/30 [animation-delay:-11s]"
+          className="login-orb bottom-[-120px] left-1/3 size-[360px] bg-[#4a32c4]/30 [animation-delay:-11s]"
         />
 
         {/* Logo + chip data dummy */}
         <div className="anim-fade-up relative z-10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)] text-white shadow-[0_10px_28px_-10px_rgb(110_92_255/0.95)] ring-1 ring-white/20">
+            <span className="grid size-11 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7257e8_0%,#5b42d0_100%)] text-white shadow-[0_10px_28px_-10px_rgb(114_87_232/0.95)] ring-1 ring-white/20">
               <Activity aria-hidden="true" className="size-[22px]" strokeWidth={2.2} />
             </span>
             <div>
@@ -413,13 +413,13 @@ export default function LoginPage() {
         {/* Hero */}
         <div className="relative z-10 my-auto max-w-[600px]">
           <p className="anim-fade-up anim-delay-1 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold tracking-[0.02em] text-white/80 backdrop-blur-sm">
-            <Sparkles aria-hidden="true" className="size-3.5 text-[#b7adff]" />
+            <Sparkles aria-hidden="true" className="size-3.5 text-[#d7cffa]" />
             AI Marketing Intelligence Platform
           </p>
 
           <h1 className="anim-fade-up anim-delay-2 mt-4 text-[1.9rem] font-semibold leading-[1.08] tracking-[-0.04em] text-white xl:mt-5 xl:text-[2.3rem] 2xl:text-[2.5rem]">
             Smarter Campaign,
-            <span className="block bg-gradient-to-r from-[#c9c2ff] via-[#ffffff] to-[#9fb4ff] bg-clip-text text-transparent">
+            <span className="block bg-gradient-to-r from-[#d7cffa] via-[#ffffff] to-[#a695f5] bg-clip-text text-transparent">
               Stronger Performance.
             </span>
           </h1>
@@ -441,7 +441,7 @@ export default function LoginPage() {
                   key={item.title}
                   className="rounded-2xl border border-white/10 bg-white/[0.05] p-3 backdrop-blur-sm transition-colors duration-200 hover:border-white/20 hover:bg-white/[0.08]"
                 >
-                  <span className="grid size-8 place-items-center rounded-xl border border-white/10 bg-white/[0.07] text-[#c3bbff]">
+                  <span className="grid size-8 place-items-center rounded-xl border border-white/10 bg-white/[0.07] text-[#d7cffa]">
                     <Icon aria-hidden="true" className="size-4" />
                   </span>
                   <p className="mt-2.5 text-[12px] font-semibold leading-snug text-white xl:text-[12.5px]">{item.title}</p>
@@ -461,13 +461,13 @@ export default function LoginPage() {
       <section className="login-form-panel relative flex min-h-screen flex-col justify-center overflow-hidden bg-white px-5 py-8 sm:px-10 lg:px-12 xl:px-20">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_80%_0%,rgb(240_238_255/0.9),transparent_65%),radial-gradient(ellipse_60%_50%_at_0%_100%,rgb(245_244_252/0.9),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_80%_0%,rgb(242_239_255/0.9),transparent_65%),radial-gradient(ellipse_60%_50%_at_0%_100%,rgb(245_246_248/0.9),transparent_70%)]"
         />
 
         {/* Header merek untuk mobile & tablet */}
         <div className="anim-fade-up relative mx-auto mb-7 flex w-full max-w-[430px] items-center justify-between gap-3 lg:hidden">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-[linear-gradient(135deg,#7264ff_0%,#4b3bf0_100%)] text-white shadow-[0_8px_22px_-8px_rgb(91_75_255/0.85)]">
+            <span className="grid size-10 place-items-center rounded-xl bg-[linear-gradient(135deg,#7257e8_0%,#5b42d0_100%)] text-white shadow-[0_8px_22px_-8px_rgb(114_87_232/0.85)]">
               <Activity aria-hidden="true" className="size-5" strokeWidth={2.2} />
             </span>
             <div>
@@ -482,7 +482,7 @@ export default function LoginPage() {
         </div>
 
         <div className="anim-fade-up anim-delay-1 relative mx-auto w-full max-w-[430px]">
-          <div className="login-card rounded-[24px] border border-line bg-white/95 p-5 shadow-[0_28px_70px_-32px_rgb(24_22_80/0.28),0_4px_14px_-8px_rgb(24_22_80/0.08)] backdrop-blur-sm sm:p-7">
+          <div className="login-card rounded-[24px] border border-line bg-white/95 p-5 shadow-[0_28px_70px_-32px_rgb(17_24_39/0.28),0_4px_14px_-8px_rgb(17_24_39/0.08)] backdrop-blur-sm sm:p-7">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-line bg-accent-soft px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-accent-ink">
               <Sparkles aria-hidden="true" className="size-3.5" />
               {isRegister ? 'Mulai bersama kami' : 'AI Campaign Monitoring'}

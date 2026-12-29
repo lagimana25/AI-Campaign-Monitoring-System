@@ -130,7 +130,7 @@ function TabButton({
       className={clsx(
         'inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 sm:flex-none',
         active
-          ? 'bg-accent text-white shadow-[0_6px_16px_-6px_rgb(91_75_255/0.7)]'
+          ? 'bg-accent text-white shadow-[0_6px_16px_-6px_rgb(114_87_232/0.7)]'
           : 'text-ink-soft hover:bg-neutral-soft hover:text-ink',
       )}
     >

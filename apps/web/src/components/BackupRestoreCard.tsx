@@ -161,7 +161,7 @@ export function BackupRestoreCard() {
   return (
     <>
       <section className="card overflow-hidden" aria-label="Cadangan dan reset data">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#fbfaff_100%)] px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-[linear-gradient(180deg,#ffffff_0%,#f9fafb_100%)] px-4 py-4 sm:px-5">
           <div className="flex min-w-0 items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
               <DatabaseBackup aria-hidden="true" className="size-[18px]" />
